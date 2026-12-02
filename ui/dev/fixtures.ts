@@ -965,7 +965,7 @@ function productionBase(groups: FleetGroup[]): FixtureUser[] {
       id: "u_openjobs", email: "shenzhen-office@openjobs.invalid", name: "OpenJobs Shenzhen", enabled: true,
       credentials: [{ protocol: "vless", has_secret: true }],
       bindings: [], quota_bytes: 1024 * GiB, quota_period: "monthly", quota_reset_day: 1,
-      expires_at: "2026-12-31T00:00:00Z", group: "openjobs", migrated: true,
+      expires_at: inDays(90), group: "openjobs", migrated: true,
       created_at: "2026-06-11T09:12:00Z", updated_at: "2026-09-01T11:00:00Z",
       ...noUsage, period_start: "2026-09-01T00:00:00Z", period_end: "2026-10-01T00:00:00Z",
     },
