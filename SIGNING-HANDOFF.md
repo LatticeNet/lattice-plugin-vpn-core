@@ -33,7 +33,7 @@ host bridge `1`, node-agent `0.3.4-alpha.1`. The plugin version is whatever the
 manifest declares.
 
 Verified complete-bundle SHA-256:
-`a4363290dd59ff88af61a2a073a28682dcf968508dc0c55d6a7d3d780e333203`.
+`5f71f56f98152936c8ca8236150412dc04a4b293d54e0a8ed70311b78320580a`.
 
 That digest is CI's canonical one for the version `manifest.json` declares,
 adopted from the run log after the branch built, and `manifest.json` carries the

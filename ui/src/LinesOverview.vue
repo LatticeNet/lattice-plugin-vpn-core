@@ -6,11 +6,13 @@
  * failed usage read turns every traffic figure into "unknown" and the map's
  * widths into line counts, and the page says which.
  */
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { CircleAlert, Waypoints } from "@lucide/vue";
 
 import type { AttentionItem, NodeRow } from "./fleetRows";
 import { buildNodeRows, lineRole, serviceVerdict } from "./fleetRows";
+import FleetFabricBoard from "./FleetFabricBoard.vue";
+import { distinctOwners, filterLineGroupsByOwner } from "./fleetTiers";
 import MiddleText from "./MiddleText.vue";
 import RouteMap from "./RouteMap.vue";
 import { buildRouteMap, routeShape } from "./routeMap";
@@ -47,12 +49,16 @@ const emit = defineEmits<{
 const ATTENTION_SHOWN = 3;
 const shownAttention = computed(() => props.attention.slice(0, ATTENTION_SHOWN));
 
-const shape = computed(() => routeShape(props.groups));
-const lineCount = computed(() => props.groups.reduce((sum, group) => sum + group.lines.length, 0));
-const managed = computed(() => props.groups.reduce((sum, group) => sum + group.lines.filter((line) => line.managed).length, 0));
+const selectedOwner = ref("");
+const owners = computed(() => distinctOwners(props.groups));
+const scopedGroups = computed(() => filterLineGroupsByOwner(props.groups, selectedOwner.value));
+
+const shape = computed(() => routeShape(scopedGroups.value));
+const lineCount = computed(() => scopedGroups.value.reduce((sum, group) => sum + group.lines.length, 0));
+const managed = computed(() => scopedGroups.value.reduce((sum, group) => sum + group.lines.filter((line) => line.managed).length, 0));
 const change = computed(() => (props.usageKnown && props.egress !== undefined ? changeAgainst(props.egress, props.previous) : undefined));
 
-const map = computed(() => buildRouteMap(props.groups, props.chains, { known: props.usageKnown, byLine: props.byLine, byNode: props.byNode, reportingNodes: props.reportingNodes }));
+const map = computed(() => buildRouteMap(scopedGroups.value, props.chains, { known: props.usageKnown, byLine: props.byLine, byNode: props.byNode, reportingNodes: props.reportingNodes }));
 const series = computed(() => (hasSeries(props.series) ? props.series : undefined));
 
 interface NodeLine {
@@ -64,7 +70,7 @@ interface NodeLine {
   trend?: number[];
   running: number;
 }
-const nodes = computed<NodeLine[]>(() => buildNodeRows(props.groups).map((row) => {
+const nodes = computed<NodeLine[]>(() => buildNodeRows(scopedGroups.value).map((row) => {
   const traffic = props.byNode.get(row.group.node_id);
   const known = props.usageKnown && props.reportingNodes.has(row.group.node_id);
   return {
@@ -141,22 +147,26 @@ const orphanLines = computed(() => props.groups.reduce((sum, group) => sum + gro
   <section class="data-panel route-panel" aria-labelledby="route-map-title">
     <header class="panel-header">
       <div>
-        <h2 id="route-map-title">Route map</h2>
-        <p class="wide-measure">Traffic enters at a relay hub and leaves from the node it dials. Choose a node to see its lines.</p>
+        <h2 id="route-map-title">Multi-tier route fabric &amp; fleet swimlanes</h2>
+        <p class="wide-measure">Slice by owner prefix or inspect the full 4-tier architecture (entry forwarders, stealth relay hubs, residential/NAT exits, and direct endpoints).</p>
       </div>
-      <span class="count">{{ map.edges.length }} {{ map.edges.length === 1 ? 'route' : 'routes' }} · {{ map.boxes.length }} nodes</span>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <div v-if="owners.length > 1" class="segmented" role="group" aria-label="Filter route fabric by owner">
+          <button type="button" class="segmented-option" :aria-pressed="selectedOwner === ''" @click="selectedOwner = ''">All ({{ props.groups.length }})</button>
+          <button v-for="ow in owners" :key="ow" type="button" class="segmented-option" :aria-pressed="selectedOwner === ow" @click="selectedOwner = ow">[{{ ow }}]</button>
+        </div>
+        <span class="count">{{ map.edges.length }} {{ map.edges.length === 1 ? 'route' : 'routes' }} · {{ scopedGroups.length }} nodes</span>
+      </div>
     </header>
-    <div v-if="map.edges.length" class="route-panel-body">
-      <RouteMap :map="map" :period-label="periodLabel" @node="(id) => emit('node', id)" />
-      <p v-if="map.directOnly.nodes" class="route-note">
-        {{ map.directOnly.nodes }} {{ map.directOnly.nodes === 1 ? 'node sends' : 'nodes send' }} traffic out directly with no relay in front<template v-if="map.directOnly.bytes !== undefined"> ({{ formatBytes(map.directOnly.bytes) }})</template>, so {{ map.directOnly.nodes === 1 ? 'it is' : 'they are' }} in the node table below and not on the map.
-      </p>
-    </div>
-    <div v-else class="empty-state">
-      <Waypoints :size="26" aria-hidden="true" />
-      <strong>No line relays through another</strong>
-      <p v-if="lineCount">Every line on this fleet sends its traffic out directly, so there is no route to draw. The node table below lists where traffic leaves.</p>
-      <p v-else>No node has reported a line yet. A line appears once a node agent reports its inbounds.</p>
+    <div class="route-panel-body">
+      <RouteMap v-if="map.edges.length" :map="map" :period-label="periodLabel" @node="(id) => emit('node', id)" />
+      <FleetFabricBoard
+        :groups="scopedGroups"
+        :chains="chains"
+        :by-node="byNode"
+        :usage-known="usageKnown"
+        @node="(id) => emit('node', id)"
+      />
     </div>
   </section>
 
