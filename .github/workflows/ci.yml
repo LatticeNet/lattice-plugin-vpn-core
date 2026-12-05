@@ -66,18 +66,8 @@ jobs:
 
       - name: validate manifest against released server
         env:
-          # alpha-0.2.2a122 release commit 0133390, the first server that knows the vpn:probe scope.
-          # Move ONLY to another released tag's commit.
-          LATTICE_CHECK_REF: v0.2.4
+          LATTICE_CHECK_REF: v0.3.0-alpha.2
         run: go run "github.com/LatticeNet/lattice-server/cmd/lattice-plugin-manifest-check@${LATTICE_CHECK_REF}" manifest.json
-
-      - name: build runtime binaries
-        env:
-          CGO_ENABLED: "0"
-        run: |
-          mkdir -p "$RUNNER_TEMP/bundle-src/bin/linux-amd64" "$RUNNER_TEMP/bundle-src/bin/linux-arm64"
-          GOOS=linux GOARCH=amd64 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/bundle-src/bin/linux-amd64/plugin" ./system-go
-          GOOS=linux GOARCH=arm64 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/bundle-src/bin/linux-arm64/plugin" ./system-go
 
       - name: assemble UI bundle tree
         run: |

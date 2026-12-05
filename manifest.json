@@ -1,5 +1,6 @@
 {
-  "schema": "lattice.plugin.manifest.v2",
+  "schema": "lattice.plugin.manifest.v3",
+  "kind": "ui-domain",
   "id": "latticenet.vpn-core",
   "name": "vpn-core (sing-box)",
   "type": "system",
@@ -9,19 +10,29 @@
     "network:apply",
     "task:run"
   ],
-  "version": "0.11.0",
+  "version": "0.12.0-alpha.1",
   "publisher": "latticenet",
-  "signature_ed25519": "kUZyE88sFEf7luj98HjJa5jzWo5mc+IoYek717GCnrtPHNY60HJQPP9BuZYpCMKuXa/VSY9IkfRa0QL4Il0JDA==",
+  "signature_ed25519": "25o4PH3htArvX0+Ak5E7QARU93CfcwzVpKFqb9ZsdkWmDnJAE3CO9Upr7jspqYZNgV3h5akNZ0fjKuZbOT6bAw==",
+  "signing_cert": {
+    "key_id": "rel-2026-12",
+    "publisher": "latticenet",
+    "subkey_public_ed25519": "FeP9gMfgu0A7t3ll+TlUXU9A6ELOgEfmant/0rxKStI=",
+    "allowed_scopes": [
+      "plugin:*",
+      "console",
+      "release"
+    ],
+    "not_before": "2026-12-04T22:17:49.444667Z",
+    "expires_at": "2027-06-02T22:17:49.444667Z",
+    "root_signature_ed25519": "iKQdqU6IYlXZoZ6aaPyl7xhMmFL5Hm1EA9BM+gEHQnD/78WdT1ta5w+sCSCpwSqp6OCK8/NBQ0nc7qVnNyulAw=="
+  },
   "bundle": {
     "format": "tar+gzip",
-    "digest_sha256": "9a19dbb5cf025f460f9a5d69cecff5bdd56e97f0d322944ad46d3ca85ca4f396"
+    "digest_sha256": "a4363290dd59ff88af61a2a073a28682dcf968508dc0c55d6a7d3d780e333203"
   },
   "runtime": {
-    "protocol": "stdio-json-v1",
-    "entrypoints": {
-      "linux/amd64": "bin/linux-amd64/plugin",
-      "linux/arm64": "bin/linux-arm64/plugin"
-    }
+    "protocol": "none",
+    "entrypoints": null
   },
   "ui_runtime": {
     "mode": "sandbox",
@@ -29,9 +40,9 @@
     "bridge_version": "1"
   },
   "compatibility": {
-    "server": "\u003e=0.2.2-alpha.123",
+    "server": "\u003e=0.3.0-alpha.2",
     "dashboard_host": "\u003e=1",
-    "runtime_protocol": "\u003e=1"
+    "runtime_protocol": "none"
   },
   "ui": {
     "nav": [
