@@ -202,9 +202,25 @@ function ariaSort(key: UserSortKey): "ascending" | "descending" | "none" {
 }
 
 // ── cells ────────────────────────────────────────────────────────────────
+function identityRoleBadge(user: VpnUser): { label: string; tone: string } | null {
+  const handle = `${user.email || ""} ${user.name || ""}`.toLowerCase();
+  if (/^u-(direct|att|frontier|isp|exit)/.test(handle)) {
+    return { label: "UUID route-split", tone: "info" };
+  }
+  if (/^p\d{4}\b/.test(handle) || handle.includes("relay-map")) {
+    return { label: "Relay exit-pin", tone: "info" };
+  }
+  if (user.link) {
+    return { label: "Subscriber", tone: "ok" };
+  }
+  return null;
+}
+
 function subline(user: VpnUser): string {
   const protocols = (user.credentials ?? []).map((credential) => credential.protocol).join(", ") || "no credential";
-  return `${user.name || user.id} · ${protocols}`;
+  const activeCount = (user.bindings ?? []).filter((b) => b.enabled).length;
+  const bindPart = activeCount > 0 ? ` · ${activeCount} active` : "";
+  return `${user.name || user.id} · ${protocols}${bindPart}`;
 }
 function expiryCell(user: VpnUser): { text: string; note: string; tone?: string } {
   const expiry = expiryOf(user, props.now);
@@ -362,7 +378,11 @@ defineExpose({ anchorBefore });
               <tr class="line-row clickable-row" :data-selected="openUser === row.user.id || undefined" @click="emit('open', row.user)">
                 <td class="sticky-first line-col">
                   <button class="row-open" type="button" :data-user-open="row.user.id" @click.stop="emit('open', row.user)"><strong :title="row.user.email">{{ row.user.email }}</strong></button>
-                  <small :title="subline(row.user)">{{ subline(row.user) }}<span v-if="linkBadge(row.user.link, now)" class="badge link-badge" :data-tone="linkBadge(row.user.link, now)!.tone" :title="`Subscription link /sub/${row.user.link!.slug}/…; open the identity for what it serves`">{{ linkBadge(row.user.link, now)!.text }}</span></small>
+                  <small :title="subline(row.user)">
+                    {{ subline(row.user) }}
+                    <span v-if="identityRoleBadge(row.user)" class="badge link-badge" :data-tone="identityRoleBadge(row.user)!.tone">{{ identityRoleBadge(row.user)!.label }}</span>
+                    <span v-if="linkBadge(row.user.link, now)" class="badge link-badge" :data-tone="linkBadge(row.user.link, now)!.tone" :title="`Subscription link /sub/${row.user.link!.slug}/…; open the identity for what it serves`">{{ linkBadge(row.user.link, now)!.text }}</span>
+                  </small>
                 </td>
                 <td v-if="show.group"><span class="cell-text" :title="row.user.group || undefined" :data-unknown="!row.user.group || undefined">{{ row.user.group || 'none' }}</span></td>
                 <td v-if="show.status"><span class="conditions"><span v-for="state in identityConditions(row.user, now)" :key="state.key" class="status-dot" :data-tone="state.tone" :data-common="state.key === commonState || undefined">{{ state.label }}</span></span></td>

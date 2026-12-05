@@ -22,6 +22,8 @@ import {
   type TopologyRow,
   type TopologyTarget,
 } from "./chainTopology";
+import FleetFabricBoard from "./FleetFabricBoard.vue";
+import { distinctOwners, filterLineGroupsByOwner } from "./fleetTiers";
 import { lineChainTone, type LineChain, type LineGroup } from "./vpnModel";
 
 const props = defineProps<{
@@ -38,14 +40,18 @@ const emit = defineEmits<{
 
 const page = ref(1);
 const filter = ref<RowEvidence | "all">("all");
+const ownerSlice = ref("");
+const owners = computed(() => distinctOwners(props.groups));
+const scopedGroups = computed(() => filterLineGroupsByOwner(props.groups, ownerSlice.value));
+const emptyTraffic = new Map();
 const sourceUUID = ref("");
 const targetUUID = ref("");
 
-const topology = computed(() => normalizeChainTopology(props.groups, props.chains));
+const topology = computed(() => normalizeChainTopology(scopedGroups.value, props.chains));
 const summary = computed(() => summarizeTopology(topology.value));
 
 /* The drawing: nodes, with the line count on each edge. */
-const nodeGraph = computed(() => aggregateNodeGraph(props.groups, topology.value));
+const nodeGraph = computed(() => aggregateNodeGraph(scopedGroups.value, topology.value));
 const layout = computed(() => layoutNodeGraph(nodeGraph.value));
 
 /* Whether the drawing fits is a fact about this console's width, not a guess,
@@ -242,10 +248,12 @@ function edgeStroke(edge: NodeLayoutEdge): number {
 
 /* Edge labels sit on the edge's midpoint; a straight edge between two ranks
  * never crosses a box, so the label is always over empty space. */
+function edgeCurvePath(edge: NodeLayoutEdge): string {
+  const dx = Math.max(28, Math.abs(edge.x2 - edge.x1) * 0.45);
+  return `M${edge.x1},${edge.y1} C${edge.x1 + dx},${edge.y1} ${edge.x2 - dx},${edge.y2} ${edge.x2},${edge.y2}`;
+}
+
 function edgeLabelPosition(edge: NodeLayoutEdge): { x: number; y: number } {
-  // A fan of edges out of one box is bunched at the source and spread at
-  // the targets; a label at the midpoint of each sits on its neighbours.
-  // Two thirds of the way along, the edges have separated by a row.
   const t = 0.66;
   return { x: edge.x1 + (edge.x2 - edge.x1) * t, y: edge.y1 + (edge.y2 - edge.y1) * t - 6 };
 }
@@ -258,7 +266,13 @@ function edgeLabelPosition(edge: NodeLayoutEdge): { x: number; y: number } {
         <h2 id="topology-title">Line topology</h2>
         <p>Nodes, and how many lines relay between them. Committed, observed, and proposed state stay separate; the table is the canonical representation.</p>
       </div>
-      <span class="count">{{ summary.sources }} sources · {{ summary.edges }} line edges · {{ layout.nodes.length }} nodes drawn</span>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+        <div v-if="owners.length > 1" class="segmented" role="group" aria-label="Filter topology by owner">
+          <button type="button" class="segmented-option" :aria-pressed="ownerSlice === ''" @click="ownerSlice = ''">All</button>
+          <button v-for="ow in owners" :key="ow" type="button" class="segmented-option" :aria-pressed="ownerSlice === ow" @click="ownerSlice = ow">[{{ ow }}]</button>
+        </div>
+        <span class="count">{{ summary.sources }} sources · {{ summary.edges }} line edges · {{ layout.nodes.length }} nodes drawn</span>
+      </div>
     </header>
 
     <div v-if="hasDrawing" class="topology-graph-shell">
@@ -302,8 +316,8 @@ function edgeLabelPosition(edge: NodeLayoutEdge): { x: number; y: number } {
             @keydown.enter.prevent="select({ kind: 'edge', id: edge.id })"
             @keydown.space.prevent="select({ kind: 'edge', id: edge.id })"
           >
-            <line class="graph-edge-hit" :x1="edge.x1" :y1="edge.y1" :x2="edge.x2" :y2="edge.y2" />
-            <line :x1="edge.x1" :y1="edge.y1" :x2="edge.x2" :y2="edge.y2" :style="{ strokeWidth: edgeStroke(edge), '--edge-w': edgeStroke(edge) }" marker-end="url(#topology-arrow)" />
+            <path class="graph-edge-hit" :d="edgeCurvePath(edge)" fill="none" />
+            <path :d="edgeCurvePath(edge)" fill="none" :style="{ strokeWidth: edgeStroke(edge), '--edge-w': edgeStroke(edge) }" marker-end="url(#topology-arrow)" />
             <text :x="edgeLabelPosition(edge).x" :y="edgeLabelPosition(edge).y" text-anchor="middle">x{{ edge.count }}<template v-if="edge.unverified">?</template></text>
             <title>{{ edgeTitle(edge) }}</title>
           </g>
@@ -380,6 +394,14 @@ function edgeLabelPosition(edge: NodeLayoutEdge): { x: number; y: number } {
         <p>{{ summary.sources }} lines can carry a chain and none of them has one.</p>
       </template>
     </div>
+
+    <FleetFabricBoard
+      :groups="scopedGroups"
+      :chains="chains"
+      :by-node="emptyTraffic"
+      :usage-known="false"
+      @node="(nid) => select({ kind: 'node', id: nid })"
+    />
 
     <form class="chain-plan-form" @submit.prevent="emit('plan', sourceUUID, targetUUID)">
       <label class="field"><span>Source line, the one that dials out</span><select v-model="sourceUUID"><option v-for="entry in sources" :key="entry.line.line_uuid" :value="entry.line.line_uuid">{{ entry.label }}</option></select></label>
