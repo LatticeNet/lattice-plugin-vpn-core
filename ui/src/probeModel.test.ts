@@ -374,7 +374,7 @@ describe("the probe's answers", () => {
       valid: true, stage: "ok", error: "",
       server: { address: "203.0.113.7:8388", reachable: true, rtt_ms: 41.2, network: "tcp" },
       targets: [{ id: "gstatic-204", ok: 5, of: 5, cold_ms: { min: 212.4, p50: 230.1, p90: 268 }, warm_ms: { min: 74, p50: 78.2, p90: 90 }, status: 204, error: "" }],
-      exit: { ip: "162.196.9.138", loc: "US", colo: "LAX" }, udp: { ok: true, rtt_ms: 80, error: "" }, throughput: null,
+      exit: { ip: "192.0.2.105", loc: "US", colo: "LAX" }, udp: { ok: true, rtt_ms: 80, error: "" }, throughput: null,
       engine: { name: "sing-box", version: "1.13.19" }, took_ms: 1840,
     });
     expect(parsed).toMatchObject({
@@ -457,7 +457,7 @@ describe("what an answer means", () => {
 describe("the figures beside the verdict", () => {
   const keys = (facts: ReturnType<typeof resultFacts>) => facts.map((fact) => fact.key);
   const full = result({
-    exit: { ip: "162.196.9.138", loc: "US", colo: "LAX" },
+    exit: { ip: "192.0.2.105", loc: "US", colo: "LAX" },
     udp: { ok: true, rttMs: 80.3, error: "" },
     throughput: { bytes: 5_000_000, seconds: 0.83, mbps: 48.3 },
   });
@@ -465,7 +465,7 @@ describe("the figures beside the verdict", () => {
   it("lists what a finished test measured and was asked for", () => {
     expect(resultFacts(full, { udp: true, throughput: true })).toEqual([
       { key: "server", label: "Server", value: "203.0.113.7:443", mono: true, note: "answers in 41.2 ms over tcp" },
-      { key: "exit", label: "Exit", value: "162.196.9.138", mono: true, note: "US · LAX" },
+      { key: "exit", label: "Exit", value: "192.0.2.105", mono: true, note: "US · LAX" },
       { key: "udp", label: "UDP", value: "80.3 ms", mono: false, note: "DNS over UDP answered" },
       { key: "throughput", label: "Throughput", value: "48.3 Mbit/s", mono: false, note: "5 MB in 0.83 s" },
     ]);

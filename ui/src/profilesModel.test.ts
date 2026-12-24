@@ -34,9 +34,9 @@ describe("node profiles", () => {
       profile("b"),
       profile("wee", { managed: true }),
       profile("a"),
-      profile("dmit-3", { discovery_error: "permission denied", discovered_count: 4 }),
+      profile("door-3", { discovery_error: "permission denied", discovered_count: 4 }),
     ]).map((value) => value.node_name);
-    expect(rows).toEqual(["dmit-3", "wee", "a", "b"]);
+    expect(rows).toEqual(["door-3", "wee", "a", "b"]);
   });
 
   it("names every problem a profile has", () => {

@@ -12,8 +12,8 @@ function status(over: Record<string, unknown> = {}) {
     identity_id: "vu_a", issued: true,
     link: { slug: "u-abcdefghij", enabled: true, issued_at: "2026-09-24T08:00:00Z", update_interval_hours: 2 },
     answer: "nodes", answer_reason: "active",
-    included: [{ line_hash_id: "lh_1", node_name: "[cd]-DMIT-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
-    excluded: [{ line_hash_id: "lh_2", node_name: "[cd]-DMIT-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" }],
+    included: [{ line_hash_id: "lh_1", node_name: "[team-a]-DOOR-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
+    excluded: [{ line_hash_id: "lh_2", node_name: "[team-a]-DOOR-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" }],
     formats: { native: ["URI", "V2Ray"], converted: ["ClashMeta"], convert_available: true },
     ...over,
   };
@@ -320,9 +320,9 @@ describe("the design re-review's focus and note fixes", () => {
 
   it("moves focus to the next left-out row when the focused one leaves the list", async () => {
     const three = [
-      { line_hash_id: "lh_2", node_name: "[cd]-DMIT-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
-      { line_hash_id: "lh_3", node_name: "[cd]-DMIT-5", line_name: "VLESS-REALITY-31002", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
-      { line_hash_id: "lh_4", node_name: "[cd]-DMIT-6", line_name: "VLESS-REALITY-31003", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
+      { line_hash_id: "lh_2", node_name: "[team-a]-DOOR-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
+      { line_hash_id: "lh_3", node_name: "[team-a]-DOOR-5", line_name: "VLESS-REALITY-31002", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
+      { line_hash_id: "lh_4", node_name: "[team-a]-DOOR-6", line_name: "VLESS-REALITY-31003", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
     ];
     let excluded = three;
     const { q, host, link } = await mount({ link_get: () => status({ excluded }) });
@@ -349,8 +349,8 @@ describe("the design re-review's focus and note fixes", () => {
 describe("a plan that applies while its row has focus", () => {
   it("keeps focus in the list as the row's state settles and the row leaves", async () => {
     const lines = [
-      { line_hash_id: "lh_2", node_name: "[cd]-DMIT-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
-      { line_hash_id: "lh_3", node_name: "[cd]-DMIT-5", line_name: "VLESS-REALITY-31002", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
+      { line_hash_id: "lh_2", node_name: "[team-a]-DOOR-4", line_name: "VLESS-REALITY-31001", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
+      { line_hash_id: "lh_3", node_name: "[team-a]-DOOR-5", line_name: "VLESS-REALITY-31002", protocol: "vless", reason: "rotation_not_applied", fix: "plan_update" },
     ];
     let applied = false;
     const { host } = await mount({

@@ -33,7 +33,7 @@ function status(extra: Partial<LinkStatus> = {}): LinkStatus {
     link: { slug: "u-abcdefghij", enabled: true, issued_at: "2026-09-24T08:00:00Z", update_interval_hours: 2 },
     answer: "nodes",
     answer_reason: "active",
-    included: [{ line_hash_id: "lh_1", node_name: "[cd]-DMIT-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
+    included: [{ line_hash_id: "lh_1", node_name: "[team-a]-DOOR-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
     excluded: [],
     formats: { native: ["URI", "V2Ray"], converted: ["ClashMeta", "sing-box"], convert_available: true },
     ...extra,

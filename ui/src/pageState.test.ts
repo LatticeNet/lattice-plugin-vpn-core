@@ -51,7 +51,7 @@ describe("page state rules", () => {
 describe("encoding this plugin's state", () => {
   const cases: Array<[route: string, value: VpnPageState, encoded: PageState]> = [
     ["lines", state(), {}],
-    ["lines", state({ linesView: "lines", group: "exit", q: "DMIT", open: "lh_0042" }), { view: "lines", group: "exit", q: "DMIT", open: "lh_0042" }],
+    ["lines", state({ linesView: "lines", group: "exit", q: "DOOR", open: "lh_0042" }), { view: "lines", group: "exit", q: "DOOR", open: "lh_0042" }],
     ["lines", state({ linesView: "topology", group: "none" }), { view: "topology", group: "none" }],
     ["lines", state({ linesView: "attention", open: "lh_0001" }), { view: "attention", open: "lh_0001" }],
     // The Probe layer is named and nothing else: the paste never reaches the address.
@@ -62,7 +62,7 @@ describe("encoding this plugin's state", () => {
     ["usage", state({ usageView: "user", period: "all" }), { view: "user", period: "all" }],
     ["usage", state({ usageView: "line", q: "-user:* sort:-bytes" }), { view: "line", q: "-user:* sort:-bytes" }],
     ["users", state(), {}],
-    ["users", state({ usersView: "expiring", usersGroup: "status", q: "metix", usersSort: { key: "expires", reverse: true }, open: "u_1" }), { show: "expiring", group: "status", q: "metix", sort: "-expires", open: "u_1" }],
+    ["users", state({ usersView: "expiring", usersGroup: "status", q: "team-b", usersSort: { key: "expires", reverse: true }, open: "u_1" }), { show: "expiring", group: "status", q: "team-b", sort: "-expires", open: "u_1" }],
     ["users", state({ usersView: "over_quota" }), { show: "over_quota" }],
     ["users", state({ usersGroup: "group", usersSort: { key: "used", reverse: false } }), { group: "group", sort: "used" }],
     ["profiles", state(), {}],
@@ -106,7 +106,7 @@ describe("encoding this plugin's state", () => {
   });
 
   it("trims the search and leaves out a value too long for the address instead of cutting it", () => {
-    expect(encodePageState("lines", state({ q: "  DMIT-1  " }))).toEqual({ q: "DMIT-1" });
+    expect(encodePageState("lines", state({ q: "  DOOR-1  " }))).toEqual({ q: "DOOR-1" });
     expect(encodePageState("lines", state({ q: "   " }))).toEqual({});
     const long = "x".repeat(PAGE_STATE_MAX_VALUE_LENGTH + 1);
     expect(encodePageState("lines", state({ linesView: "lines", q: long }))).toEqual({ view: "lines" });
@@ -148,11 +148,11 @@ describe("sending state to the host", () => {
     vi.advanceTimersByTime(200);
     sender.push({ view: "lines", q: "D" });
     vi.advanceTimersByTime(200);
-    sender.push({ view: "lines", q: "DMIT" });
+    sender.push({ view: "lines", q: "DOOR" });
     vi.advanceTimersByTime(249);
     expect(sent).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(sent).toEqual([{ view: "lines", q: "DMIT" }]);
+    expect(sent).toEqual([{ view: "lines", q: "DOOR" }]);
   });
 
   it("sends nothing when the state is what the host already has", () => {

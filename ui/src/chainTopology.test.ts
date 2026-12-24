@@ -274,10 +274,10 @@ describe("aggregateNodeGraph", () => {
   it("draws a relay the server could not resolve: by host with the port unverified, or as an off-fleet box", () => {
     const groups: LineGroup[] = [
       { node_id: "hub", node_name: "hub-01", lines: [
-        relay("h1", "hub", "", { jump_edges: undefined, outbound_server: "nat-us.aproxy.top", outbound_port: 27944 }),
+        relay("h1", "hub", "", { jump_edges: undefined, outbound_server: "nat-us.example.net", outbound_port: 27944 }),
         relay("h2", "hub", "", { jump_edges: undefined, outbound_server: "vendor.example.invalid", outbound_port: 443 }),
       ] },
-      { node_id: "nat", node_name: "nat-exit", lines: [line("n1", { node_id: "nat", outbound_ref: "direct", public_host: "nat-us.aproxy.top", listen_port: 22918 })] },
+      { node_id: "nat", node_name: "nat-exit", lines: [line("n1", { node_id: "nat", outbound_ref: "direct", public_host: "nat-us.example.net", listen_port: 22918 })] },
     ];
     const graph = aggregateNodeGraph(groups, normalizeChainTopology(groups, []));
     expect(graph.nodes.map((node) => node.id)).toEqual(["hub", "nat", "off:vendor.example.invalid:443"]);
@@ -300,19 +300,19 @@ describe("clusterHubs", () => {
     ({ id: `${from}->${to}`, from, to, count, kind: "discovered_inferred", kinds: { discovered_inferred: count }, unresolved: 0, unverified: 0, sourceLineUUIDs: [`${from}:${to}`] });
 
   it("folds hubs with the same target set into one box with summed edges", () => {
-    const exits = ["cd2", "cd3", "att"].map((id) => box(id, { relays: 0, exits: 2, lines: 2 }));
-    const hubs = ["DMIT-1", "DMIT-2", "hk-turin"].map((id) => box(id));
+    const exits = ["vm2", "vm3", "dsl"].map((id) => box(id, { relays: 0, exits: 2, lines: 2 }));
+    const hubs = ["DOOR-1", "DOOR-2", "hk-metro"].map((id) => box(id));
     const edges = hubs.flatMap((hub) => exits.map((exit) => link(hub.id, exit.id, 2)));
-    edges.push(link("mkcloud", "cd2", 1));
-    const graph = clusterHubs({ nodes: [...hubs, ...exits, box("mkcloud", { relays: 1 })], edges });
+    edges.push(link("portal", "vm2", 1));
+    const graph = clusterHubs({ nodes: [...hubs, ...exits, box("portal", { relays: 1 })], edges });
     const cluster = graph.nodes.find((node) => node.members)!;
-    expect(cluster).toMatchObject({ label: "3 hubs", members: ["DMIT-1", "DMIT-2", "hk-turin"], lines: 39, relays: 36 });
-    expect(graph.nodes.map((node) => node.id)).toEqual(["cd2", "cd3", "att", "mkcloud", cluster.id]);
+    expect(cluster).toMatchObject({ label: "3 hubs", members: ["DOOR-1", "DOOR-2", "hk-metro"], lines: 39, relays: 36 });
+    expect(graph.nodes.map((node) => node.id)).toEqual(["vm2", "vm3", "dsl", "portal", cluster.id]);
     expect(graph.edges).toHaveLength(4);
-    const toCd2 = graph.edges.find((edge) => edge.from === cluster.id && edge.to === "cd2")!;
-    expect(toCd2).toMatchObject({ count: 6, kinds: { discovered_inferred: 6 } });
-    expect(toCd2.sourceLineUUIDs).toEqual(["DMIT-1:cd2", "DMIT-2:cd2", "hk-turin:cd2"]);
-    expect(graph.edges.find((edge) => edge.from === "mkcloud")).toBeDefined();
+    const toVm2 = graph.edges.find((edge) => edge.from === cluster.id && edge.to === "vm2")!;
+    expect(toVm2).toMatchObject({ count: 6, kinds: { discovered_inferred: 6 } });
+    expect(toVm2.sourceLineUUIDs).toEqual(["DOOR-1:vm2", "DOOR-2:vm2", "hk-metro:vm2"]);
+    expect(graph.edges.find((edge) => edge.from === "portal")).toBeDefined();
   });
 
   it("leaves a lone hub and anything that is relayed into alone", () => {
@@ -370,11 +370,11 @@ describe("layoutNodeGraph", () => {
   });
 
   it("lays the production shape out as three ranks that fit a wide console at full scale", () => {
-    const hubs = ["DMIT-1", "DMIT-2", "DMIT-3", "DMIT-4", "hk-turin", "jp-pulse"].map(box);
-    const exits = ["qqpw-cd2", "qqpw-cd3", "att-vds", "frontier-vds", "frontier-nat", "softbank-nat", "vircs"].map(box);
+    const hubs = ["DOOR-1", "DOOR-2", "DOOR-3", "DOOR-4", "hk-metro", "jp-pulse"].map(box);
+    const exits = ["queue-vm2", "queue-vm3", "dsl-vds", "fiber-vds", "fiber-nat", "mobile-nat", "store"].map(box);
     const edges = hubs.flatMap((hub) => exits.map((exit) => link(hub.id, exit.id, 2)));
-    const cd = [box("mkcloud"), box("eb-wee"), box("frontier-nat-cd"), box("jp-nat"), box("ca-nat"), box("att-cd")];
-    edges.push(link("mkcloud", "eb-wee"), link("mkcloud", "jp-nat"), link("mkcloud", "ca-nat"), link("mkcloud", "att-cd"), link("eb-wee", "frontier-nat-cd"));
+    const cd = [box("portal"), box("lb-two"), box("fiber-nat-team-a"), box("jp-nat"), box("ca-nat"), box("dsl-team-a")];
+    edges.push(link("portal", "lb-two"), link("portal", "jp-nat"), link("portal", "ca-nat"), link("portal", "dsl-team-a"), link("lb-two", "fiber-nat-team-a"));
     const layout = layoutNodeGraph({ nodes: [...hubs, ...exits, ...cd], edges });
     expect(layout.ranks).toBe(3);
     expect(layout.edges).toHaveLength(47);

@@ -169,7 +169,7 @@ describe("columns with nothing to show leave for the header", () => {
   });
 
   it("keeps a column one identity fills, and tells unreported usage from none counted", () => {
-    const users = [user("a", { group: "metix", used_period_bytes: 0, allocated_nodes: [] }), user("b", { bindings: bound, used_period_bytes: 0 })];
+    const users = [user("a", { group: "team-b", used_period_bytes: 0, allocated_nodes: [] }), user("b", { bindings: bound, used_period_bytes: 0 })];
     const { show, notes } = userColumns(users, NOW);
     expect(show.group).toBe(true);
     expect(show.status).toBe(true);
@@ -180,10 +180,10 @@ describe("columns with nothing to show leave for the header", () => {
 
 describe("sort and group", () => {
   const users = [
-    user("zed", { group: "metix", credentials: [{ protocol: "trojan", has_secret: true }] }),
-    user("amy", { group: "openjobs", expires_at: at(40), bindings: bound }),
+    user("zed", { group: "team-b", credentials: [{ protocol: "trojan", has_secret: true }] }),
+    user("amy", { group: "workshop", expires_at: at(40), bindings: bound }),
     user("bob", { expires_at: at(5), quota_bytes: 10 * GiB, used_period_bytes: 9 * GiB }),
-    user("cat", { group: "metix", enabled: false }),
+    user("cat", { group: "team-b", enabled: false }),
   ];
 
   it("reads and writes the sort key, falling back on junk", () => {
@@ -204,7 +204,7 @@ describe("sort and group", () => {
 
   it("groups by name with no group last, and by state worst first, each with aggregates", () => {
     const byGroup = groupUsers(sortUsers(users, { key: "identity", reverse: false }, NOW), "group", NOW);
-    expect(byGroup.map((group) => [group.label, group.users.length])).toEqual([["metix", 2], ["openjobs", 1], ["no group", 1]]);
+    expect(byGroup.map((group) => [group.label, group.users.length])).toEqual([["team-b", 2], ["workshop", 1], ["no group", 1]]);
     expect(byGroup[0].agg).toMatchObject({ count: 2, enabled: 1, worst: { key: "unbound", count: 1 }, uniformState: false });
     const byState = groupUsers(users, "status", NOW);
     expect(byState.map((group) => group.label)).toEqual(["expiring", "no line", "active", "disabled"]);
@@ -250,20 +250,20 @@ describe("paging a grouped table by identity", () => {
 
 describe("the line picker", () => {
   const groups: LineGroup[] = [
-    { node_id: "n1", node_name: "[cd]-qqpw-VDS-cd1", lines: [
+    { node_id: "n1", node_name: "[team-a]-queue-VDS-vm1", lines: [
       { id: "1", line_hash_id: "lh_1", node_id: "n1", core: "sing-box", source: "d", managed: false, name: "VLESS-REALITY-62255.json", type: "vless", listen_port: 62255, user_count: 1, user_known: true },
       { id: "2", line_hash_id: "lh_2", node_id: "n1", core: "sing-box", source: "d", managed: false, name: "Hysteria2-7890.json", type: "hysteria2", listen_port: 7890, user_count: 1, user_known: true },
     ] },
-    { node_id: "n2", node_name: "[Metix]-DMIT-1", lines: [
+    { node_id: "n2", node_name: "[Team-B]-DOOR-1", lines: [
       { id: "3", line_hash_id: "lh_3", node_id: "n2", core: "sing-box", source: "d", managed: false, name: "VLESS-REALITY-32426.json", type: "vless", listen_port: 32426, user_count: 1, user_known: true },
     ] },
   ];
   const options = lineOptions(groups);
 
   it("finds lines by node, protocol or port and leaves bound ones out", () => {
-    expect(filterLineOptions(options, "qqpw vless", new Set()).shown.map((option) => option.hash)).toEqual(["lh_1"]);
+    expect(filterLineOptions(options, "queue vless", new Set()).shown.map((option) => option.hash)).toEqual(["lh_1"]);
     expect(filterLineOptions(options, "vless", new Set(["lh_1"])).shown.map((option) => option.hash)).toEqual(["lh_3"]);
-    expect(filterLineOptions(options, "7890", new Set()).shown[0]).toMatchObject({ node: "[cd]-qqpw-VDS-cd1", detail: "hysteria2 :7890" });
+    expect(filterLineOptions(options, "7890", new Set()).shown[0]).toMatchObject({ node: "[team-a]-queue-VDS-vm1", detail: "hysteria2 :7890" });
     const capped = filterLineOptions(options, "", new Set(), 2);
     expect([capped.shown.length, capped.matched]).toEqual([2, 3]);
   });
