@@ -180,18 +180,18 @@ describe("the drill-down capability is stated when absent", () => {
 
 function lineRow(node: string, role: string, gib: number, extra: Partial<UsageLineRow> = {}): UsageLineRow {
   return {
-    node_id: node, node_name: `[Metix]-${node}`, line_hash_id: `lh_${node}_${role}`, tag: "in", role,
+    node_id: node, node_name: `[Team-B]-${node}`, line_hash_id: `lh_${node}_${role}`, tag: "in", role,
     uplink: 0, downlink: gib * GiB, used_bytes: gib * GiB, attribution: "none", counted: false, ...extra,
   };
 }
 const week = [
-  lineRow("VIRCS-ATT-VDS", "exit", 97.6),
-  lineRow("Aaitr-Frontier-VDS", "exit", 55),
-  lineRow("DMIT-1", "direct", 6),
-  lineRow("DMIT-1", "entry", 140),
-  lineRow("qqpw-VDS-cd1", "direct", 0.3, { user_id: "u_probe", email: "probe@lattice.invalid", attribution: "named", counted: true }),
+  lineRow("STORE-DSL-VDS", "exit", 97.6),
+  lineRow("Cache-Fiber-VDS", "exit", 55),
+  lineRow("DOOR-1", "direct", 6),
+  lineRow("DOOR-1", "entry", 140),
+  lineRow("queue-VDS-vm1", "direct", 0.3, { user_id: "u_probe", email: "probe@lattice.invalid", attribution: "named", counted: true }),
 ];
-const collectors = [{ node_id: "VIRCS-ATT-VDS", status: "ok" }, { node_id: "DMIT-1", status: "ok" }];
+const collectors = [{ node_id: "STORE-DSL-VDS", status: "ok" }, { node_id: "DOOR-1", status: "ok" }];
 
 describe("the overview leads with egress", () => {
   it("heads the page with exit plus direct bytes, never the hub entry bytes", async () => {
@@ -213,7 +213,7 @@ describe("the overview leads with egress", () => {
   it("draws the daily stack from the series, with the stacking choice", async () => {
     const series: UsageSeries = {
       days: ["20260928", "20260929"],
-      rows: [{ node_id: "VIRCS-ATT-VDS", node_name: "[Metix]-VIRCS-ATT-VDS", role: "exit", bytes: [40 * GiB, 57.6 * GiB] }],
+      rows: [{ node_id: "STORE-DSL-VDS", node_name: "[Team-B]-STORE-DSL-VDS", role: "exit", bytes: [40 * GiB, 57.6 * GiB] }],
     };
     const html = await render({ lines: week, collectors, period: "7d", series });
     expect(html).toContain("Daily egress by exit");

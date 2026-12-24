@@ -11,17 +11,17 @@ describe("where an identifier is cut", () => {
   });
 
   it("keeps the last numbered segment and what follows it", () => {
-    expect(tail("frankfurt-equinix-fr5-transit-egress-cluster-node-001-primary")).toBe("-001-primary");
+    expect(tail("frankfurt-dc03-fr5-transit-egress-cluster-node-001-primary")).toBe("-001-primary");
     expect(tail("/var/lib/lattice/managed/sing-box/generated/production/cluster-am7/node-001/config.observed.json")).toBe("-001/config.observed.json");
   });
 
   it("widens a short tail to whole segments", () => {
-    expect(tail("[cd]-qqpw-VDS-cd1")).toBe("-VDS-cd1");
-    expect(tail("[Metix]-Aaitr-Frontier-VDS")).toBe("-Frontier-VDS");
+    expect(tail("[team-a]-queue-VDS-vm1")).toBe("-VDS-vm1");
+    expect(tail("[Team-B]-Cache-Fiber-VDS")).toBe("-Fiber-VDS");
   });
 
   it("falls back to the last segment when the last number is too far from the end", () => {
-    expect(tail("frankfurt-equinix-fr5-transit-egress-cluster")).toBe("-cluster");
+    expect(tail("frankfurt-dc03-fr5-transit-egress-cluster")).toBe("-cluster");
   });
 
   it("keeps the last eight characters of one long run", () => {
@@ -34,12 +34,12 @@ describe("where an identifier is cut", () => {
     const shared = "nd_01J8ZQK4X9F7M2P5R8T1V4W7Y0B3D6G9J2L5N8Q1S4U7X0Z3C6F9H2K5M8P1R4";
     const ids = Array.from({ length: 136 }, (_, i) => `${shared}${i.toString(32).toUpperCase().padStart(2, "0")}`);
     expect(new Set(ids.map(tail)).size).toBe(ids.length);
-    const names = Array.from({ length: 21 }, (_, i) => `${["frankfurt-equinix-fr5", "amsterdam-equinix-am7", "singapore-equinix-sg3"][i % 3]}-transit-egress-cluster-node-${String(i + 1).padStart(3, "0")}-${i % 2 ? "secondary" : "primary"}`);
+    const names = Array.from({ length: 21 }, (_, i) => `${["frankfurt-dc03-fr5", "amsterdam-dc03-am7", "singapore-dc03-sg3"][i % 3]}-transit-egress-cluster-node-${String(i + 1).padStart(3, "0")}-${i % 2 ? "secondary" : "primary"}`);
     expect(new Set(names.map(tail)).size).toBe(names.length);
   });
 
   it("puts every character in exactly one half", () => {
-    for (const text of ["[Metix]-Aaitr-Frontier-NAT", "01J8ZQK4X9F7M2P5R8T1V4W7Y0", "a-b-c-d-e-f-g-h-i-j-k-l", "节点-香港-边缘-0001-主"]) {
+    for (const text of ["[Team-B]-Cache-Fiber-NAT", "01J8ZQK4X9F7M2P5R8T1V4W7Y0", "a-b-c-d-e-f-g-h-i-j-k-l", "节点-香港-边缘-0001-主"]) {
       const { head, tail: end } = splitTail(text);
       expect(head + end).toBe(text);
       expect(head.length).toBeGreaterThan(0);

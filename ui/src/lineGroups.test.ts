@@ -34,21 +34,21 @@ const relay = (hash: string, node: string, target: string, port: number, extra: 
 
 /* Two hubs onto two exits, one relay onto a vendor endpoint, one direct-only node. */
 const fleet: LineGroup[] = [
-  { node_id: "e1", node_name: "[Metix]-VIRCS-ATT-VDS", lines: [line("e1", "e1", { listen_port: 34656 })] },
-  { node_id: "e2", node_name: "[Metix]-Aaitr-Frontier-VDS", lines: [line("e2", "e2", { listen_port: 60295 })] },
+  { node_id: "e1", node_name: "[Team-B]-STORE-DSL-VDS", lines: [line("e1", "e1", { listen_port: 34656 })] },
+  { node_id: "e2", node_name: "[Team-B]-Cache-Fiber-VDS", lines: [line("e2", "e2", { listen_port: 60295 })] },
   {
-    node_id: "h1", node_name: "[Metix]-DMIT-1", lines: [
+    node_id: "h1", node_name: "[Team-B]-DOOR-1", lines: [
       relay("r1", "h1", "e1", 31001), relay("r2", "h1", "e1", 31002), relay("r3", "h1", "e2", 31003, { user_known: false }),
       line("x1", "h1", { listen_port: 32426 }),
     ],
   },
-  { node_id: "h2", node_name: "[Metix]-DMIT-2", lines: [relay("r4", "h2", "e1", 31001, { type: "trojan", status: "error", last_error: "bind: address already in use" })] },
+  { node_id: "h2", node_name: "[Team-B]-DOOR-2", lines: [relay("r4", "h2", "e1", 31001, { type: "trojan", status: "error", last_error: "bind: address already in use" })] },
   {
-    node_id: "m", node_name: "[Lab]-hub-fra-anexia", lines: [
+    node_id: "m", node_name: "[Lab]-hub-fra-dc01", lines: [
       line("m1", "m", { listen_port: 51099, outbound_ref: "vendor-3", outbound_server: "edge-3.vendor.invalid", outbound_port: 443 }),
     ],
   },
-  { node_id: "d", node_name: "[cd]-huoshan-shanghai", lines: [line("d1", "d", { listen_port: 34099 })] },
+  { node_id: "d", node_name: "[team-a]-mirror-shanghai", lines: [line("d1", "d", { listen_port: 34099 })] },
 ];
 
 /* What the collectors said: the relays' bytes entered at their hubs, and the
@@ -188,7 +188,7 @@ describe("group rows carry aggregates in every member column", () => {
 
   it("groups by bank and puts every line outside a bank in one remainder group", () => {
     const groups = groupLines(fleet, "bank", known);
-    expect(groups[0]).toMatchObject({ key: "h1:vless", label: "[Metix]-DMIT-1" });
+    expect(groups[0]).toMatchObject({ key: "h1:vless", label: "[Team-B]-DOOR-1" });
     expect(groups[0].agg.lines).toBe(3);
     expect(groups[0].sub).toContain("ports 31001 to 31003");
     const rest = groups[groups.length - 1];
@@ -241,10 +241,10 @@ describe("group rows carry aggregates in every member column", () => {
   });
 
   it("names the node a relay dials when a search leaves its exit out of the results", () => {
-    // Searching "DMIT-1" keeps only the hub; its relays still dial fleet nodes.
+    // Searching "DOOR-1" keeps only the hub; its relays still dial fleet nodes.
     const found = flatLines([fleet[2]], known, fleet);
     const r1 = found.find((entry) => entry.line.line_hash_id === "r1")!;
-    expect(r1.target).toMatchObject({ kind: "node", nodeID: "e1", label: "[Metix]-VIRCS-ATT-VDS" });
+    expect(r1.target).toMatchObject({ kind: "node", nodeID: "e1", label: "[Team-B]-STORE-DSL-VDS" });
     const grouped = groupLines([fleet[2]], "node", known, fleet);
     expect(grouped[0].entries.find((entry) => entry.line.line_hash_id === "r3")!.target.kind).toBe("node");
   });
@@ -273,8 +273,8 @@ describe("the chain one line belongs to", () => {
   it("draws a relay from its entry to the exit it dials", () => {
     const hops = chainPath(fleet, fleet[2].lines[0]);
     expect(hops.map((hop) => [hop.role, hop.nodeName, hop.current])).toEqual([
-      ["entry", "[Metix]-DMIT-1", true],
-      ["exit", "[Metix]-VIRCS-ATT-VDS", false],
+      ["entry", "[Team-B]-DOOR-1", true],
+      ["exit", "[Team-B]-STORE-DSL-VDS", false],
     ]);
   });
 

@@ -138,17 +138,17 @@ describe("the Users query", () => {
     expires_at: NO_EXPIRY, used_total_bytes: 0, used_period_bytes: 0, ...extra,
   });
   const users = [
-    user("zed", { group: "metix", credentials: [{ protocol: "trojan", has_secret: true }] }),
-    user("amy", { group: "openjobs", expires_at: new Date(NOW + 40 * DAY).toISOString(), bindings: [] }),
+    user("zed", { group: "team-b", credentials: [{ protocol: "trojan", has_secret: true }] }),
+    user("amy", { group: "workshop", expires_at: new Date(NOW + 40 * DAY).toISOString(), bindings: [] }),
     user("bob", { expires_at: new Date(NOW + 5 * DAY).toISOString(), quota_bytes: 10 * GiB, used_period_bytes: 9 * GiB }),
-    user("cat", { group: "metix", enabled: false }),
+    user("cat", { group: "team-b", enabled: false }),
     user("dan", { expires_at: new Date(NOW - 2 * DAY).toISOString(), quota_bytes: 10 * GiB, used_period_bytes: 25 * GiB, last_seen_at: new Date(NOW - 3 * DAY).toISOString() }),
   ];
   const schema = usersQuerySchema(() => NOW);
   const ids = (text: string) => run(users, text, schema).map((value) => value.id);
 
   it("matches every bare word across email, group and protocol, as the old search did", () => {
-    expect(ids("metix trojan")).toEqual(["zed"]);
+    expect(ids("team-b trojan")).toEqual(["zed"]);
     expect(ids("  ")).toHaveLength(5);
   });
 
@@ -194,9 +194,9 @@ describe("the Node Profiles query", () => {
     expect(silent.every((profile) => profile.collector?.status !== "ok")).toBe(true);
     const pending = run(profiles, "is:managed -is:applied", PROFILE_QUERY_SCHEMA);
     expect(pending).toEqual(profiles.filter((profile) => profile.managed && !profile.applied));
-    expect(pending.map((profile) => profile.node_name)).toContain("[cd]-DMIT-eb-wee");
+    expect(pending.map((profile) => profile.node_name)).toContain("[team-a]-DOOR-lb-two");
     expect(run(profiles, "version>1.12.4", PROFILE_QUERY_SCHEMA).map((profile) => profile.core_version)).toEqual(["1.12.9"]);
-    expect(run(profiles, "issue:discovery", PROFILE_QUERY_SCHEMA).map((profile) => profile.node_name)).toEqual(["[Metix]-DMIT-3"]);
+    expect(run(profiles, "issue:discovery", PROFILE_QUERY_SCHEMA).map((profile) => profile.node_name)).toEqual(["[Team-B]-DOOR-3"]);
   });
 });
 

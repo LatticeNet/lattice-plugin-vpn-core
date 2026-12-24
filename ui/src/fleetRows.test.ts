@@ -9,7 +9,7 @@ const line = (name: string, over: Partial<Line> = {}): Line => ({
   status: "ok", ...over,
 });
 const relay = (port: number, targetHash: string, type = "vless"): Line => line(`${type}-${port}`, {
-  type, listen_port: port, outbound_ref: `[openjobs]-${targetHash}`, outbound_server: "72.253.152.126", outbound_port: 53591,
+  type, listen_port: port, outbound_ref: `[workshop]-${targetHash}`, outbound_server: "192.0.2.113", outbound_port: 53591,
   jump_edges: [targetHash],
 });
 const exit = (name: string, over: Partial<Line> = {}): Line => line(name, { outbound_ref: "direct", ...over });
@@ -17,11 +17,11 @@ const exit = (name: string, over: Partial<Line> = {}): Line => line(name, { outb
 /** The production shape in miniature: one hub with a bank onto two exits, plus its own exit. */
 function fleet(): LineGroup[] {
   const hub: LineGroup = {
-    node_id: "hub", node_name: "[Metix]-DMIT-1",
+    node_id: "hub", node_name: "[Team-B]-DOOR-1",
     lines: [relay(31001, "lh_exit-a"), relay(31002, "lh_exit-a"), relay(31003, "lh_exit-b"), relay(31004, "lh_exit-b"), exit("VLESS-REALITY-32426", { listen_port: 32426 })],
   };
-  const exitA: LineGroup = { node_id: "exit-a", node_name: "[Metix]-qqpw-cd2-VDS", lines: [exit("exit-a", { node_id: "exit-a" })] };
-  const exitB: LineGroup = { node_id: "exit-b", node_name: "[Metix]-qqpw-cd3-VDS", lines: [exit("exit-b", { node_id: "exit-b" })] };
+  const exitA: LineGroup = { node_id: "exit-a", node_name: "[Team-B]-queue-vm2-VDS", lines: [exit("exit-a", { node_id: "exit-a" })] };
+  const exitB: LineGroup = { node_id: "exit-b", node_name: "[Team-B]-queue-vm3-VDS", lines: [exit("exit-b", { node_id: "exit-b" })] };
   return [exitB, hub, exitA];
 }
 
@@ -38,7 +38,7 @@ describe("lineRole", () => {
 describe("buildNodeRows", () => {
   it("folds relay lines of one protocol into a bank and keeps the rest as singles", () => {
     const rows = buildNodeRows(fleet());
-    expect(rows.map((row) => row.group.node_name)).toEqual(["[Metix]-DMIT-1", "[Metix]-qqpw-cd2-VDS", "[Metix]-qqpw-cd3-VDS"]);
+    expect(rows.map((row) => row.group.node_name)).toEqual(["[Team-B]-DOOR-1", "[Team-B]-queue-vm2-VDS", "[Team-B]-queue-vm3-VDS"]);
     const hub = rows[0];
     expect(hub.banks).toHaveLength(1);
     expect(hub.banks[0]).toMatchObject({ type: "vless", targetNodeIDs: ["exit-a", "exit-b"], offFleet: 0, portRange: { min: 31001, max: 31004 } });
@@ -93,7 +93,7 @@ describe("summarizeFleet and attentionItems", () => {
 
   it("orders errors before warnings before fleet claims and names the proving row", () => {
     const groups: LineGroup[] = [{
-      node_id: "n", node_name: "[cd]-node",
+      node_id: "n", node_name: "[team-a]-node",
       lines: [
         line("orphan", { outbound_ref: "" }),
         exit("broken", { status: "error", last_error: "bind failed" }),

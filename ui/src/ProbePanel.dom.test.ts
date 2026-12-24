@@ -152,7 +152,7 @@ describe("the Probe layer's states", () => {
     expect(q("probe-verdict")?.textContent).toMatch(/^Works/);
     expect([...q("probe-track")!.querySelectorAll("li")].map((li) => li.dataset.state)).toEqual(["pass", "pass", "pass", "pass"]);
     expect(q("probe-facts")?.textContent).toMatch(/198\.51\.100\.24:34656/);
-    expect(q("probe-facts")?.textContent).toMatch(/162\.196\.9\.138/);
+    expect(q("probe-facts")?.textContent).toMatch(/192\.0\.2\.105/);
     expect(q("probe-facts")?.textContent).toMatch(/US · LAX/);
     expect(q("probe-facts")?.textContent).toMatch(/80\.3 ms/);
     // Throughput was not asked for, so it is not listed as a finding.

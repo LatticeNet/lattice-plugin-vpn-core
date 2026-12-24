@@ -23,8 +23,8 @@ function user(id: string, extra: Partial<VpnUser> = {}): VpnUser {
 
 const users = [
   user("probe", { group: "probe", bindings: [{ line_hash_id: "lh_1", enabled: true }], expires_at: new Date(NOW + 20 * DAY).toISOString(), used_total_bytes: 1.2 * 1024 ** 3, used_period_bytes: 1.2 * 1024 ** 3 }),
-  user("m-1", { group: "metix" }),
-  user("m-2", { group: "metix" }),
+  user("m-1", { group: "team-b" }),
+  user("m-2", { group: "team-b" }),
   user("off", { enabled: false }),
 ];
 const can = { edit: true, rotate: true, bind: true, delete: true };
@@ -49,7 +49,7 @@ describe("the identities table", () => {
   });
 
   it("counts each condition in the head, shows both on a row in two, and never greys a warning however common", async () => {
-    const soonUnbound = user("soon", { group: "metix", expires_at: new Date(NOW + 5 * DAY).toISOString() });
+    const soonUnbound = user("soon", { group: "team-b", expires_at: new Date(NOW + 5 * DAY).toISOString() });
     const html = await render({ users: [...users, soonUnbound] });
     // m-1, m-2 and soon have no line: the head says 3, as the attention list does.
     expect(html).toContain(">3 no line<");
@@ -95,7 +95,7 @@ describe("the identities table", () => {
 
   it("puts aggregates on every member column of a group row and hides the column the grouping states", async () => {
     const html = await render({ groupBy: "group" });
-    expect(html).toContain("metix");
+    expect(html).toContain("team-b");
     expect(html).toContain("2 identities · 2 enabled");
     expect(html).not.toContain(">Group <");
     expect(html).toContain("1 within 30 days");

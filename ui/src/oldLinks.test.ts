@@ -102,13 +102,13 @@ describe("an old Lines link", () => {
   it("reads the links this page's own overview used to write and the ones in its tests", () => {
     const groups = (handlers("dense")["lines/list"]({}) as { groups: LineGroup[] }).groups;
     const rows = lineQueryRows(groups);
-    for (const q of ["DMIT", "edge-07", "reality", "vless", "443", "hysteria2", "sing-box", "discovery", "Metix", "DMIT-1", "running"]) {
+    for (const q of ["DOOR", "edge-07", "reality", "vless", "443", "hysteria2", "sing-box", "discovery", "Team-B", "DOOR-1", "running"]) {
       const before = oldLineSearch(groups, q);
       const after = new Set(newResult(rows, LINE_QUERY_SCHEMA, q, (row) => row.line.line_hash_id));
       expect(before.filter((hash) => !after.has(hash)), `q=${q}`).toEqual([]);
     }
     // The address hands the old text to the page unchanged.
-    expect(decodePageState({ view: "lines", q: "DMIT-1" }).q).toBe("DMIT-1");
+    expect(decodePageState({ view: "lines", q: "DOOR-1" }).q).toBe("DOOR-1");
   });
 
   it("still finds an error by its words, which the old box matched as one run", () => {
@@ -141,11 +141,11 @@ describe("an old Lines link holding an address or a port", () => {
       node_id: "node-a", node_name: "edge-a",
       lines: [
         line("v6", { public_host: "2001:db8::1", listen_host: "::" }),
-        line("ep", { public_host: "vpn.example.com", outbound_server: "12.22.163.232", last_error: "listen tcp :443: bind: address already in use" }),
+        line("ep", { public_host: "vpn.example.com", outbound_server: "192.0.2.101", last_error: "listen tcp :443: bind: address already in use" }),
       ],
     }];
     const rows = lineQueryRows(groups);
-    for (const q of ["2001:db8::1", "2001:db8", "listen tcp :443", ":443", "12.22.163.232", "vpn.example.com"]) {
+    for (const q of ["2001:db8::1", "2001:db8", "listen tcp :443", ":443", "192.0.2.101", "vpn.example.com"]) {
       const before = oldLineSearch(groups, q);
       expect(before.length, q).toBeGreaterThan(0);
       expect(newResult(rows, LINE_QUERY_SCHEMA, q, (row) => row.line.line_hash_id), q).toEqual(expect.arrayContaining(before));

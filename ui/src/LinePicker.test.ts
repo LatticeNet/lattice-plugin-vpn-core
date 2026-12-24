@@ -7,7 +7,7 @@ import { lineOptions } from "./usersModel";
 import type { LineGroup } from "./vpnModel";
 
 const groups: LineGroup[] = [
-  { node_id: "n1", node_name: "[cd]-qqpw-VDS-cd1", lines: [
+  { node_id: "n1", node_name: "[team-a]-queue-VDS-vm1", lines: [
     { id: "1", line_hash_id: "lh_1", node_id: "n1", core: "sing-box", source: "d", managed: false, name: "VLESS-REALITY-62255.json", type: "vless", listen_port: 62255, user_count: 1, user_known: true },
     { id: "2", line_hash_id: "lh_2", node_id: "n1", core: "sing-box", source: "d", managed: false, name: "Hysteria2-7890.json", type: "hysteria2", listen_port: 7890, user_count: 1, user_known: true },
   ] },
@@ -42,19 +42,19 @@ describe("the line picker", () => {
   it("keeps the chosen line while the bind runs and after one that fails", async () => {
     const { state, picked, input, bind, choose, unmount } = await mountPicker();
     await choose("7890");
-    expect(input.value).toBe("[cd]-qqpw-VDS-cd1 / Hysteria2-7890.json");
+    expect(input.value).toBe("[team-a]-queue-VDS-vm1 / Hysteria2-7890.json");
     bind().click();
     await nextTick();
     expect(picked).toEqual(["lh_2"]);
     state.busy = true;
     await nextTick();
-    expect(input.value).toBe("[cd]-qqpw-VDS-cd1 / Hysteria2-7890.json");
+    expect(input.value).toBe("[team-a]-queue-VDS-vm1 / Hysteria2-7890.json");
     expect(bind().disabled).toBe(true);
     // The call failed: nothing was bound, so the choice is still there to retry.
     state.busy = false;
     state.exclude = new Set();
     await nextTick();
-    expect(input.value).toBe("[cd]-qqpw-VDS-cd1 / Hysteria2-7890.json");
+    expect(input.value).toBe("[team-a]-queue-VDS-vm1 / Hysteria2-7890.json");
     expect(bind().disabled).toBe(false);
     unmount();
   });

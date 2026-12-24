@@ -17,11 +17,11 @@ function line(hash: string, node: string, extra: Partial<Line> = {}): Line {
 }
 
 const groups: LineGroup[] = [
-  { node_id: "exit", node_name: "[Metix]-VIRCS-ATT-VDS", lines: [line("e1", "exit")] },
+  { node_id: "exit", node_name: "[Team-B]-STORE-DSL-VDS", lines: [line("e1", "exit")] },
   {
-    node_id: "hub", node_name: "[Metix]-DMIT-1", lines: [
-      line("r1", "hub", { outbound_ref: "to-vircs", outbound_server: "12.22.163.232", outbound_port: 34656, jump_edges: ["e1"] }),
-      line("r2", "hub", { listen_port: 31002, outbound_ref: "to-vircs", outbound_server: "12.22.163.232", outbound_port: 34656, jump_edges: ["e1"] }),
+    node_id: "hub", node_name: "[Team-B]-DOOR-1", lines: [
+      line("r1", "hub", { outbound_ref: "to-store", outbound_server: "192.0.2.101", outbound_port: 34656, jump_edges: ["e1"] }),
+      line("r2", "hub", { listen_port: 31002, outbound_ref: "to-store", outbound_server: "192.0.2.101", outbound_port: 34656, jump_edges: ["e1"] }),
     ],
   },
 ];
@@ -71,7 +71,7 @@ describe("the Lines table", () => {
   });
 
   it("flattens to the matching lines when searched", async () => {
-    const html = await render(known, { search: "DMIT" });
+    const html = await render(known, { search: "DOOR" });
     expect(html).toContain("2 of 3 lines match, listed flat");
     expect(html).not.toContain("group-row");
   });

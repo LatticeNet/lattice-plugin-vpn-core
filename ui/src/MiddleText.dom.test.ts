@@ -9,7 +9,7 @@ import { markWholeSelected, widenToCopies } from "./middleText";
  * on; the harness check (`?layout=1`, property 4) selects every cut value in
  * a real engine and compares what it copies. */
 
-const NODE = "amsterdam-equinix-am7-transit-egress-cluster-node-017-primary";
+const NODE = "amsterdam-dc03-am7-transit-egress-cluster-node-017-primary";
 
 function mount(props: { text: string; suffix?: string }): HTMLElement {
   const host = document.createElement("div");
@@ -38,7 +38,7 @@ describe("a middle-cut value", () => {
   it("is read once, whole, and its cut face is hidden from assistive technology", () => {
     const host = mount({ text: NODE });
     expect(host.querySelector(".mid-face")?.getAttribute("aria-hidden")).toBe("true");
-    expect(host.querySelector(".mid-head")?.textContent).toBe("amsterdam-equinix-am7-transit-egress-cluster-node");
+    expect(host.querySelector(".mid-head")?.textContent).toBe("amsterdam-dc03-am7-transit-egress-cluster-node");
     expect(host.querySelector(".mid-tail")?.textContent).toBe("-017-primary");
     expect(host.querySelector(".mid-copy")?.textContent).toBe(NODE);
     expect(spoken(host)).toBe(NODE);

@@ -36,8 +36,8 @@ const ACTIVE = {
   identity_id: "vu_a", issued: true,
   link: { slug: "u-abcdefghij", enabled: true, issued_at: "2026-09-24T08:00:00Z", update_interval_hours: 2 },
   answer: "nodes", answer_reason: "active",
-  included: [{ line_hash_id: "lh_1", node_name: "[cd]-DMIT-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
-  excluded: [{ line_hash_id: "lh_2", node_name: "[cd]-DMIT-4", line_name: "VLESS-REALITY-31001", reason: "credential_not_applied", fix: "plan_add" }],
+  included: [{ line_hash_id: "lh_1", node_name: "[team-a]-DOOR-1", line_name: "VLESS-REALITY-31010", protocol: "vless" }],
+  excluded: [{ line_hash_id: "lh_2", node_name: "[team-a]-DOOR-4", line_name: "VLESS-REALITY-31001", reason: "credential_not_applied", fix: "plan_add" }],
   formats: { native: ["URI", "V2Ray"], converted: [], convert_available: false },
   last_fetch: { at: "2026-10-03T07:46:00Z", ua_class: "clashmeta", answer: "nodes" },
 };

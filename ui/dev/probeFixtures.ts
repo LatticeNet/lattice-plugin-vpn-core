@@ -161,7 +161,7 @@ function runAnswer(scenario: ProbeScenario, payload: RunPayload): unknown {
         error: "",
         server: server(payload, true),
         targets: targetRows(payload, (index, of) => (loss && index === 0 ? Math.max(0, of - 2) : of)),
-        exit: { ip: "162.196.9.138", loc: "US", colo: "LAX" },
+        exit: { ip: "192.0.2.105", loc: "US", colo: "LAX" },
         udp: payload.udp && UDP_RELAY.has(t.type) ? (degraded ? { ok: false, rtt_ms: 0, error: "read udp: i/o timeout" } : { ok: true, rtt_ms: 80.3, error: "" }) : null,
         throughput: bytes ? { bytes, seconds: round((bytes * 8) / 48.3e6), mbps: 48.3 } : null,
         engine: { name: "sing-box", version: "1.13.19" },

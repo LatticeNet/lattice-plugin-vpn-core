@@ -138,38 +138,38 @@ function buildLines(scenario: Scenario): Array<{ node_id: string; node_name: str
  * The relay fleet the owner actually runs, at the shape the wire reports it
  * (2026-09-02: 25 nodes, 138 lines, 101 relay edges, nothing managed, no
  * liveness reported). Six hubs each carry the same bank of twelve VLESS
- * relays onto seven exits; the two gomami minis carry a second Trojan bank;
- * on the [cd] side one node fans out to four named endpoints, one of which
+ * relays onto seven exits; the two gate minis carry a second Trojan bank;
+ * on the [team-a] side one node fans out to four named endpoints, one of which
  * relays again. This is the fixture the topology drawing is judged against.
  */
 const HUB_EXITS: Array<{ node: string; host: string; ports: [number, number] }> = [
-  { node: "[Metix]-qqpw-cd2-VDS", host: "72.253.152.126", ports: [53591, 53592] },
-  { node: "[Metix]-qqpw-cd3-VDS", host: "72.253.152.48", ports: [42739, 42740] },
-  { node: "[Metix]-Aaitr-ATT-VDS", host: "108.202.51.182", ports: [29555, 29556] },
-  { node: "[Metix]-Aaitr-Frontier-VDS", host: "47.178.47.100", ports: [60295, 60296] },
-  { node: "[Metix]-Aaitr-Frontier-NAT", host: "nat-us-28tz.aproxy.top", ports: [22918, 0] },
-  { node: "[Metix]-Aaitr-jp-softbank-NAT", host: "nat-jp-3h8e.aproxy.top", ports: [17380, 0] },
-  { node: "[Metix]-VIRCS-ATT-VDS", host: "12.22.163.232", ports: [34656, 34657] },
+  { node: "[Team-B]-queue-vm2-VDS", host: "192.0.2.113", ports: [53591, 53592] },
+  { node: "[Team-B]-queue-vm3-VDS", host: "192.0.2.114", ports: [42739, 42740] },
+  { node: "[Team-B]-Cache-DSL-VDS", host: "192.0.2.112", ports: [29555, 29556] },
+  { node: "[Team-B]-Cache-Fiber-VDS", host: "192.0.2.111", ports: [60295, 60296] },
+  { node: "[Team-B]-Cache-Fiber-NAT", host: "nat-us-28tz.example.net", ports: [22918, 0] },
+  { node: "[Team-B]-Cache-jp-mobile-NAT", host: "nat-jp-3h8e.example.net", ports: [17380, 0] },
+  { node: "[Team-B]-STORE-DSL-VDS", host: "192.0.2.101", ports: [34656, 34657] },
 ];
 const HUBS: Array<{ node: string; trojan: boolean; own: Array<[string, string, number]> }> = [
-  { node: "[Metix]-DMIT-1", trojan: false, own: [["VLESS-REALITY-32426.json", "vless", 32426]] },
-  { node: "[Metix]-DMIT-2", trojan: false, own: [["VLESS-REALITY-61346.json", "vless", 61346]] },
-  { node: "[Metix]-DMIT-3", trojan: false, own: [["VLESS-REALITY-52714.json", "vless", 52714]] },
-  { node: "[Metix]-DMIT-4", trojan: false, own: [["VLESS-REALITY-64768.json", "vless", 64768]] },
-  { node: "[Metix]-gomami-hk-turin-mini", trojan: true, own: [["VLESS-REALITY-8468.json", "vless", 8468], ["Trojan-8469.json", "trojan", 8469]] },
-  { node: "[Metix]-gomami-jp-pulse-mini", trojan: true, own: [["VLESS-REALITY-52971.json", "vless", 52971], ["Trojan-52972.json", "trojan", 52972]] },
+  { node: "[Team-B]-DOOR-1", trojan: false, own: [["VLESS-REALITY-32426.json", "vless", 32426]] },
+  { node: "[Team-B]-DOOR-2", trojan: false, own: [["VLESS-REALITY-61346.json", "vless", 61346]] },
+  { node: "[Team-B]-DOOR-3", trojan: false, own: [["VLESS-REALITY-52714.json", "vless", 52714]] },
+  { node: "[Team-B]-DOOR-4", trojan: false, own: [["VLESS-REALITY-64768.json", "vless", 64768]] },
+  { node: "[Team-B]-gate-hk-metro-mini", trojan: true, own: [["VLESS-REALITY-8468.json", "vless", 8468], ["Trojan-8469.json", "trojan", 8469]] },
+  { node: "[Team-B]-gate-jp-light-mini", trojan: true, own: [["VLESS-REALITY-52971.json", "vless", 52971], ["Trojan-52972.json", "trojan", 52972]] },
 ];
-const CD_EXITS: Array<{ node: string; lines: Array<[string, string, number]> }> = [
-  { node: "[cd]-Aaitr-ATT-VDS", lines: [["VLESS-REALITY-57289.json", "vless", 57289]] },
-  { node: "[cd]-Aaitr-Frontier-NAT", lines: [["VLESS-REALITY-7899.json", "vless", 7899]] },
-  { node: "[cd]-huoshan-shanghai", lines: [["VLESS-REALITY-34099.json", "vless", 34099]] },
-  { node: "[cd]-LegendVPS-SG-EVO", lines: [["VLESS-REALITY-17891.json", "vless", 17891], ["Hysteria2-17892.json", "hysteria2", 17892]] },
-  { node: "[cd]-Akkocloud-UK-London-KVM", lines: [["VLESS-REALITY-62962.json", "vless", 62962]] },
-  { node: "[cd]-gomami-jpn-pulse-nano", lines: [["Hysteria2-13434.json", "hysteria2", 13434], ["VLESS-REALITY-16051.json", "vless", 16051]] },
-  { node: "[cd]-DMIT-pro-malibu", lines: [["Hysteria2-17892.json", "hysteria2", 17892], ["VLESS-REALITY-17893.json", "vless", 17893]] },
-  { node: "[cd]-qqpw-VDS-cd1", lines: [["VLESS-REALITY-62255.json", "vless", 62255]] },
-  { node: "[cd]-xuezhang-jp-NAT", lines: [["VLESS-REALITY-488.json", "vless", 488], ["Hysteria2-7890.json", "hysteria2", 7890]] },
-  { node: "[cd]-xuezhang-ca-NAT", lines: [["VLESS-REALITY-50981.json", "vless", 50981]] },
+const TEAM_A_EXITS: Array<{ node: string; lines: Array<[string, string, number]> }> = [
+  { node: "[team-a]-Cache-DSL-VDS", lines: [["VLESS-REALITY-57289.json", "vless", 57289]] },
+  { node: "[team-a]-Cache-Fiber-NAT", lines: [["VLESS-REALITY-7899.json", "vless", 7899]] },
+  { node: "[team-a]-mirror-shanghai", lines: [["VLESS-REALITY-34099.json", "vless", 34099]] },
+  { node: "[team-a]-OriginVPS-SG-EVO", lines: [["VLESS-REALITY-17891.json", "vless", 17891], ["Hysteria2-17892.json", "hysteria2", 17892]] },
+  { node: "[team-a]-Depot-UK-London-KVM", lines: [["VLESS-REALITY-62962.json", "vless", 62962]] },
+  { node: "[team-a]-gate-jpn-light-nano", lines: [["Hysteria2-13434.json", "hysteria2", 13434], ["VLESS-REALITY-16051.json", "vless", 16051]] },
+  { node: "[team-a]-DOOR-pro-harbor", lines: [["Hysteria2-17892.json", "hysteria2", 17892], ["VLESS-REALITY-17893.json", "vless", 17893]] },
+  { node: "[team-a]-queue-VDS-vm1", lines: [["VLESS-REALITY-62255.json", "vless", 62255]] },
+  { node: "[team-a]-worker-jp-NAT", lines: [["VLESS-REALITY-488.json", "vless", 488], ["Hysteria2-7890.json", "hysteria2", 7890]] },
+  { node: "[team-a]-worker-ca-NAT", lines: [["VLESS-REALITY-50981.json", "vless", 50981]] },
 ];
 
 type FleetGroup = { node_id: string; node_name: string; lines: FixtureLine[] };
@@ -187,11 +187,11 @@ const nodeKey = (name: string) => `node-${name.replace(/[^a-z0-9]+/gi, "-").toLo
 
 /** The second region "dense" adds: four hubs, each a bank of ten relays onto ten exits. */
 const LAB_EXITS = [
-  "[Lab]-Hetzner-Falkenstein-FSN1-DC14-dedicated-AX41", "[Lab]-exit-waw-oktawave", "[Lab]-exit-ams-leaseweb",
-  "[Lab]-exit-lax-quadranet", "[Lab]-exit-sea-ovh", "[Lab]-exit-sjc-vultr", "[Lab]-exit-ord-hivelocity",
-  "[Lab]-exit-mia-zenlayer", "[Lab]-exit-gru-latitude", "[Lab]-exit-jnb-teraco",
+  "[Lab]-Harvest-Falkenstein-FSN1-DC14-dedicated-AX41", "[Lab]-exit-waw-dc11", "[Lab]-exit-ams-dc06",
+  "[Lab]-exit-lax-dc08", "[Lab]-exit-sea-dc12", "[Lab]-exit-sjc-dc13", "[Lab]-exit-ord-dc10",
+  "[Lab]-exit-mia-dc09", "[Lab]-exit-gru-dc07", "[Lab]-exit-jnb-dc02",
 ];
-const LAB_HUBS = ["[Lab]-hub-hkg-equinix-hk2", "[Lab]-hub-tyo-sakura-ishikari", "[Lab]-hub-sin-digitalocean-sgp1", "[Lab]-hub-fra-anexia"];
+const LAB_HUBS = ["[Lab]-hub-hkg-dc03-hk2", "[Lab]-hub-tyo-dc05-ishikari", "[Lab]-hub-sin-dc04-sgp1", "[Lab]-hub-fra-dc01"];
 
 function buildRelayFleet(options: RelayFleetOptions): FleetGroup[] {
   const groups = new Map<string, FleetGroup>();
@@ -235,27 +235,27 @@ function buildRelayFleet(options: RelayFleetOptions): FleetGroup[] {
     }
   }
   const cdHash = new Map<string, string>();
-  for (const exit of CD_EXITS) {
+  for (const exit of TEAM_A_EXITS) {
     if (dropped.has(exit.node)) continue;
     for (const [name, type, port] of exit.lines) {
-      const line = exitLine(exit.node, name, type, port, `${exit.node.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.roobli.invalid`);
+      const line = exitLine(exit.node, name, type, port, `${exit.node.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.example.invalid`);
       cdHash.set(`${exit.node}:${port}`, line.line_hash_id);
     }
   }
 
   // The bank: twelve relays per hub, two per exit (vless then hy2), one for a NAT exit.
   for (const hub of HUBS) {
-    const host = `${hub.node.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.dmit.invalid`;
+    const host = `${hub.node.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.door.invalid`;
     for (const protocol of hub.trojan ? ["vless", "trojan"] : ["vless"]) {
       let port = protocol === "vless" ? 31001 : 41001;
       for (const exit of HUB_EXITS) {
         const slots: Array<["vless" | "hy2", number]> = exit.ports[1] ? [["vless", exit.ports[0]], ["hy2", exit.ports[1]]] : [["vless", exit.ports[0]]];
         for (const [slot, targetPort] of slots) {
-          const short = exit.node.replace("[Metix]-", "").toLowerCase();
+          const short = exit.node.replace("[Team-B]-", "").toLowerCase();
           push(hub.node, {
             name: `${protocol === "vless" ? "VLESS-REALITY" : "Trojan"}-${port}.json`, type: protocol, listen_port: port, public_host: host,
             domain: protocol === "vless" ? "www.cloudflare.com" : "",
-            outbound_ref: `[openjobs]-${short}-${slot}`, outbound_server: exit.host, outbound_port: targetPort,
+            outbound_ref: `[workshop]-${short}-${slot}`, outbound_server: exit.host, outbound_port: targetPort,
             jump_edges: [exitHash.get(`${exit.node}:${slot}`)!],
           });
           port += 1;
@@ -265,30 +265,30 @@ function buildRelayFleet(options: RelayFleetOptions): FleetGroup[] {
     for (const [name, type, port] of hub.own) exitLine(hub.node, name, type, port, host);
   }
 
-  // The [cd] side: eb-wee relays once, mkcloud fans out four ways, one of them onto eb-wee.
-  const ebWee = "[cd]-DMIT-eb-wee";
-  exitLine(ebWee, "VLESS-REALITY-17891.json", "vless", 17891, "eb-wee.dmit.roobli.invalid");
-  exitLine(ebWee, "Hysteria2-17892.json", "hysteria2", 17892, "eb-wee.dmit.roobli.invalid");
-  const ebWeeRelay = push(ebWee, {
-    name: "VLESS-REALITY-17893.json", type: "vless", listen_port: 17893, public_host: "eb-wee.dmit.roobli.invalid", domain: "www.cloudflare.com",
-    outbound_ref: "out-to-aaitr-frontier-nat-vless-7899", outbound_server: "nat-us-28tz.aproxy.top", outbound_port: 25499,
-    jump_edges: [cdHash.get("[cd]-Aaitr-Frontier-NAT:7899")!],
+  // The [team-a] side: lb-two relays once, portal fans out four ways, one of them onto lb-two.
+  const lbTwo = "[team-a]-DOOR-lb-two";
+  exitLine(lbTwo, "VLESS-REALITY-17891.json", "vless", 17891, "lb-two.door.example.invalid");
+  exitLine(lbTwo, "Hysteria2-17892.json", "hysteria2", 17892, "lb-two.door.example.invalid");
+  const lbTwoRelay = push(lbTwo, {
+    name: "VLESS-REALITY-17893.json", type: "vless", listen_port: 17893, public_host: "lb-two.door.example.invalid", domain: "www.cloudflare.com",
+    outbound_ref: "out-to-cache-fiber-nat-vless-7899", outbound_server: "nat-us-28tz.example.net", outbound_port: 25499,
+    jump_edges: [cdHash.get("[team-a]-Cache-Fiber-NAT:7899")!],
   });
-  const mkcloud = "[cd]-mkcloud-hr-iplc";
-  exitLine(mkcloud, "VLESS-REALITY-17890.json", "vless", 17890, "hr.mkcloud.roobli.invalid");
+  const portal = "[team-a]-portal-hr-iplc";
+  exitLine(portal, "VLESS-REALITY-17890.json", "vless", 17890, "hr.portal.example.invalid");
   const fan: Array<[string, string, string, number, string]> = [
-    ["VLESS-REALITY-17891.json", "forward-to-xuezhang-jp-nat-vless", "jp.nat.xuezhang.roobli.invalid", 50100, cdHash.get("[cd]-xuezhang-jp-NAT:488")!],
-    ["VLESS-REALITY-17893.json", "[cdcd]-aaitr-frontier-nat-HOME_vless", "eb-wee.dmit.roobli.invalid", 17893, ebWeeRelay.line_hash_id],
-    ["VLESS-REALITY-17897.json", "[cdcd]-xuezhang-ca-nat-HOME_vless", "ca.nat.xuezhang.roobli.invalid", 50981, cdHash.get("[cd]-xuezhang-ca-NAT:50981")!],
-    ["VLESS-REALITY-17898.json", "[cdcd]-aaitr-ATT-vds-HOME_vless", "att.aaitr.roobli.invalid", 57289, cdHash.get("[cd]-Aaitr-ATT-VDS:57289")!],
+    ["VLESS-REALITY-17891.json", "forward-to-worker-jp-nat-vless", "jp.nat.worker.example.invalid", 50100, cdHash.get("[team-a]-worker-jp-NAT:488")!],
+    ["VLESS-REALITY-17893.json", "[owner]-cache-fiber-nat-HOME_vless", "lb-two.door.example.invalid", 17893, lbTwoRelay.line_hash_id],
+    ["VLESS-REALITY-17897.json", "[owner]-worker-ca-nat-HOME_vless", "ca.nat.worker.example.invalid", 50981, cdHash.get("[team-a]-worker-ca-NAT:50981")!],
+    ["VLESS-REALITY-17898.json", "[owner]-cache-DSL-vds-HOME_vless", "dsl.cache.example.invalid", 57289, cdHash.get("[team-a]-Cache-DSL-VDS:57289")!],
   ];
-  fan.forEach(([name, ref, server, port, hash], index) => push(mkcloud, {
-    name, type: "vless", listen_port: 17891 + index * 2, public_host: "hr.mkcloud.roobli.invalid", domain: "www.cloudflare.com",
+  fan.forEach(([name, ref, server, port, hash], index) => push(portal, {
+    name, type: "vless", listen_port: 17891 + index * 2, public_host: "hr.portal.example.invalid", domain: "www.cloudflare.com",
     outbound_ref: ref, outbound_server: server, outbound_port: port, jump_edges: [hash],
   }));
 
   // One inbound with no outbound at all: the orphan production carries today.
-  const stray = group("[Metix]-gomami-jp-pulse-mini").lines.find((line) => line.name === "VLESS-REALITY-52971.json")!;
+  const stray = group("[Team-B]-gate-jp-light-mini").lines.find((line) => line.name === "VLESS-REALITY-52971.json")!;
   stray.outbound_ref = "";
 
   if (options.dense) {
@@ -320,9 +320,9 @@ function buildRelayFleet(options: RelayFleetOptions): FleetGroup[] {
     });
     // Every line state the table has to tell apart.
     const find = (node: string, name: string) => group(node).lines.find((line) => line.name === name)!;
-    Object.assign(find("[Metix]-DMIT-2", "VLESS-REALITY-31004.json"), { status: "error", last_error: "listen tcp [::]:31004: bind: address already in use" });
-    Object.assign(find("[Metix]-VIRCS-ATT-VDS", "Hysteria2-34657.json"), { service_state: "down" });
-    Object.assign(find("[Metix]-qqpw-cd2-VDS", "VLESS-REALITY-53591.json"), { service_state: "restarting" });
+    Object.assign(find("[Team-B]-DOOR-2", "VLESS-REALITY-31004.json"), { status: "error", last_error: "listen tcp [::]:31004: bind: address already in use" });
+    Object.assign(find("[Team-B]-STORE-DSL-VDS", "Hysteria2-34657.json"), { service_state: "down" });
+    Object.assign(find("[Team-B]-queue-vm2-VDS", "VLESS-REALITY-53591.json"), { service_state: "restarting" });
     Object.assign(find(LAB_EXITS[6], "VLESS-REALITY-443.json"), { status: "pending" });
     Object.assign(find(LAB_HUBS[1], "VLESS-REALITY-51003.json"), { user_known: false });
   }
@@ -663,7 +663,7 @@ function usersWithUsage(scenario: Scenario) {
 
 /* ── production, dense and legacy ──────────────────────────────────────────
  * The 2026-09-29 read. Egress per node over seven days is the production
- * figure (VIRCS-ATT 97.6, Aaitr-Frontier-VDS 55.0 and so on, in the unit the
+ * figure (STORE-DSL 97.6, Cache-Fiber-VDS 55.0 and so on, in the unit the
  * console prints); entry bytes on the relay hubs are that same traffic
  * counted again at the hub, so they are derived from the exit they dial
  * rather than invented separately. Every total below comes out of these
@@ -674,37 +674,37 @@ const GiB = 1024 ** 3;
 
 /** The fleet as the server lists it on 2026-09-29: 24 nodes, 136 lines. */
 function buildProductionFleet(scenario: Scenario): FleetGroup[] {
-  return buildRelayFleet({ liveness: "running", drop: ["[cd]-LegendVPS-SG-EVO"], dense: scenario === "dense" });
+  return buildRelayFleet({ liveness: "running", drop: ["[team-a]-OriginVPS-SG-EVO"], dense: scenario === "dense" });
 }
 
 /** Seven-day egress per exit-role node. Sums to 271.6. */
 const EXIT_7D: Record<string, number> = {
-  "[Metix]-VIRCS-ATT-VDS": 97.6, "[Metix]-Aaitr-Frontier-VDS": 55.0, "[Metix]-Aaitr-ATT-VDS": 33.6,
-  "[Metix]-qqpw-cd3-VDS": 33.5, "[Metix]-Aaitr-Frontier-NAT": 24.0, "[Metix]-qqpw-cd2-VDS": 14.1,
-  "[Metix]-Aaitr-jp-softbank-NAT": 6.3, "[cd]-xuezhang-jp-NAT": 3.4, "[cd]-Aaitr-ATT-VDS": 2.1,
-  "[cd]-xuezhang-ca-NAT": 1.8, "[cd]-Aaitr-Frontier-NAT": 0.2,
+  "[Team-B]-STORE-DSL-VDS": 97.6, "[Team-B]-Cache-Fiber-VDS": 55.0, "[Team-B]-Cache-DSL-VDS": 33.6,
+  "[Team-B]-queue-vm3-VDS": 33.5, "[Team-B]-Cache-Fiber-NAT": 24.0, "[Team-B]-queue-vm2-VDS": 14.1,
+  "[Team-B]-Cache-jp-mobile-NAT": 6.3, "[team-a]-worker-jp-NAT": 3.4, "[team-a]-Cache-DSL-VDS": 2.1,
+  "[team-a]-worker-ca-NAT": 1.8, "[team-a]-Cache-Fiber-NAT": 0.2,
 };
 const LAB_EXIT_7D = [18, 12.5, 9, 7.2, 5.5, 4.1, 3.3, 2.4, 1.6, 0.9];
 
 /** Seven-day bytes on lines that are in no chain. Sums to 41.4. */
 const DIRECT_7D: Record<string, number> = {
-  "[Metix]-DMIT-1|VLESS-REALITY-32426.json": 6.0,
-  "[Metix]-DMIT-2|VLESS-REALITY-61346.json": 5.1,
-  "[Metix]-DMIT-3|VLESS-REALITY-52714.json": 4.4,
-  "[Metix]-DMIT-4|VLESS-REALITY-64768.json": 3.9,
-  "[Metix]-gomami-hk-turin-mini|VLESS-REALITY-8468.json": 5.5,
-  "[Metix]-gomami-hk-turin-mini|Trojan-8469.json": 2.2,
-  "[Metix]-gomami-jp-pulse-mini|Trojan-52972.json": 1.6,
-  "[cd]-huoshan-shanghai|VLESS-REALITY-34099.json": 4.8,
-  "[cd]-gomami-jpn-pulse-nano|Hysteria2-13434.json": 1.2,
-  "[cd]-gomami-jpn-pulse-nano|VLESS-REALITY-16051.json": 1.9,
-  "[cd]-DMIT-pro-malibu|Hysteria2-17892.json": 0.9,
-  "[cd]-DMIT-pro-malibu|VLESS-REALITY-17893.json": 1.6,
-  "[cd]-qqpw-VDS-cd1|VLESS-REALITY-62255.json": 0.3,
-  "[cd]-DMIT-eb-wee|VLESS-REALITY-17891.json": 0.6,
-  "[cd]-DMIT-eb-wee|Hysteria2-17892.json": 0.3,
-  "[cd]-mkcloud-hr-iplc|VLESS-REALITY-17890.json": 0.7,
-  "[cd]-xuezhang-jp-NAT|Hysteria2-7890.json": 0.4,
+  "[Team-B]-DOOR-1|VLESS-REALITY-32426.json": 6.0,
+  "[Team-B]-DOOR-2|VLESS-REALITY-61346.json": 5.1,
+  "[Team-B]-DOOR-3|VLESS-REALITY-52714.json": 4.4,
+  "[Team-B]-DOOR-4|VLESS-REALITY-64768.json": 3.9,
+  "[Team-B]-gate-hk-metro-mini|VLESS-REALITY-8468.json": 5.5,
+  "[Team-B]-gate-hk-metro-mini|Trojan-8469.json": 2.2,
+  "[Team-B]-gate-jp-light-mini|Trojan-52972.json": 1.6,
+  "[team-a]-mirror-shanghai|VLESS-REALITY-34099.json": 4.8,
+  "[team-a]-gate-jpn-light-nano|Hysteria2-13434.json": 1.2,
+  "[team-a]-gate-jpn-light-nano|VLESS-REALITY-16051.json": 1.9,
+  "[team-a]-DOOR-pro-harbor|Hysteria2-17892.json": 0.9,
+  "[team-a]-DOOR-pro-harbor|VLESS-REALITY-17893.json": 1.6,
+  "[team-a]-queue-VDS-vm1|VLESS-REALITY-62255.json": 0.3,
+  "[team-a]-DOOR-lb-two|VLESS-REALITY-17891.json": 0.6,
+  "[team-a]-DOOR-lb-two|Hysteria2-17892.json": 0.3,
+  "[team-a]-portal-hr-iplc|VLESS-REALITY-17890.json": 0.7,
+  "[team-a]-worker-jp-NAT|Hysteria2-7890.json": 0.4,
 };
 
 /** Bytes on the middle hop of the one two-hop chain. */
@@ -714,10 +714,10 @@ const ENTRY_RATIO = 255.3 / 271.6;
 
 /** How the hubs split the traffic onto one exit between them. */
 const HUB_WEIGHT: Record<string, number> = {
-  "[Metix]-gomami-hk-turin-mini": 0.34, "[Metix]-gomami-jp-pulse-mini": 0.22,
-  "[Metix]-DMIT-1": 0.14, "[Metix]-DMIT-2": 0.12, "[Metix]-DMIT-3": 0.1, "[Metix]-DMIT-4": 0.08,
-  "[Lab]-hub-hkg-equinix-hk2": 0.4, "[Lab]-hub-tyo-sakura-ishikari": 0.3,
-  "[Lab]-hub-sin-digitalocean-sgp1": 0.2, "[Lab]-hub-fra-anexia": 0.1,
+  "[Team-B]-gate-hk-metro-mini": 0.34, "[Team-B]-gate-jp-light-mini": 0.22,
+  "[Team-B]-DOOR-1": 0.14, "[Team-B]-DOOR-2": 0.12, "[Team-B]-DOOR-3": 0.1, "[Team-B]-DOOR-4": 0.08,
+  "[Lab]-hub-hkg-dc03-hk2": 0.4, "[Lab]-hub-tyo-dc05-ishikari": 0.3,
+  "[Lab]-hub-sin-dc04-sgp1": 0.2, "[Lab]-hub-fra-dc01": 0.1,
 };
 
 const PERIOD_SCALE: Record<string, number> = { today: 0.142, "7d": 1, "30d": 4.05, all: 7.6 };
@@ -756,7 +756,7 @@ type RoleName = "entry" | "relay" | "exit" | "direct" | "shared";
  * A chain target that also serves its own users is `shared`, and its bytes
  * are egress like an exit's. "dense" carries one so the rule is exercised.
  */
-const DENSE_SHARED = "[Metix]-Aaitr-ATT-VDS|VLESS-REALITY-29555.json";
+const DENSE_SHARED = "[Team-B]-Cache-DSL-VDS|VLESS-REALITY-29555.json";
 
 function productionRoles(groups: FleetGroup[], scenario?: Scenario): Map<string, RoleName | undefined> {
   const targeted = new Set<string>();
@@ -775,8 +775,8 @@ function productionRoles(groups: FleetGroup[], scenario?: Scenario): Map<string,
 
 /** Collectors that are not reporting in "dense": their nodes have no rows at all. */
 const DENSE_SILENT: Record<string, { status: string; error: string }> = {
-  "[Lab]-exit-jnb-teraco": { status: "error", error: "dial tcp 127.0.0.1:9090: connect: connection refused" },
-  "[Lab]-hub-fra-anexia": { status: "stats_off", error: "the sing-box experimental API is not enabled on this node" },
+  "[Lab]-exit-jnb-dc02": { status: "error", error: "dial tcp 127.0.0.1:9090: connect: connection refused" },
+  "[Lab]-hub-fra-dc01": { status: "stats_off", error: "the sing-box experimental API is not enabled on this node" },
 };
 
 interface ProductionUsage {
@@ -830,8 +830,8 @@ function productionUsage(groups: FleetGroup[], scenario: Scenario, period: strin
     }
   }
 
-  const probeHash = groups.find((group) => group.node_name === "[cd]-qqpw-VDS-cd1")?.lines[0]?.line_hash_id;
-  const malibu = new Set(groups.find((group) => group.node_name === "[cd]-DMIT-pro-malibu")?.lines.map((line) => line.line_hash_id) ?? []);
+  const probeHash = groups.find((group) => group.node_name === "[team-a]-queue-VDS-vm1")?.lines[0]?.line_hash_id;
+  const harbor = new Set(groups.find((group) => group.node_name === "[team-a]-DOOR-pro-harbor")?.lines.map((line) => line.line_hash_id) ?? []);
   const rows: UsageLineRow[] = [];
   let seat = 0;
   for (const group of groups) {
@@ -853,13 +853,13 @@ function productionUsage(groups: FleetGroup[], scenario: Scenario, period: strin
           attribution: "named", attribution_proof: "proof", attribution_reason: "user counter on this line folds to this identity",
           user_id: "u_probe", email: "probe@lattice.invalid", counted: true,
         });
-      } else if (malibu.has(line.line_hash_id)) {
+      } else if (harbor.has(line.line_hash_id)) {
         Object.assign(row, {
           attribution: "substore", attribution_proof: "inferred", attribution_reason: "only Sub-Store record selecting this line (rec_5e21a0)",
-          user_id: "u_cdcd", email: "cdcd@roobli.invalid", counted: false,
+          user_id: "u_cdcd", email: "cdcd@example.invalid", counted: false,
         });
       } else if (scenario === "dense") {
-        // Real attribution on the second region and the DMIT banks, so the
+        // Real attribution on the second region and the DOOR banks, so the
         // By user layer has quotas to read and By line has every register.
         seat += 1;
         const user = users[seat % users.length];
@@ -881,7 +881,7 @@ function productionUsage(groups: FleetGroup[], scenario: Scenario, period: strin
     }
   }
   if (scenario === "dense") {
-    const node = groups.find((group) => group.node_name === "[Metix]-DMIT-3")!;
+    const node = groups.find((group) => group.node_name === "[Team-B]-DOOR-3")!;
     const used = Math.round(0.8 * scale * GiB);
     rows.push({
       node_id: node.node_id, node_name: node.node_name, tag: "legacy-shadowsocks-inbound-that-nothing-declares", role: "direct",
@@ -911,7 +911,7 @@ function productionUsage(groups: FleetGroup[], scenario: Scenario, period: strin
   const before = dayList(days.length * 2).slice(0, days.length);
   const previous = ratio ? { from: before[0], to: before[before.length - 1], egress_bytes: Math.round(egress * ratio) } : undefined;
 
-  const collectors = [...groups, { node_id: nodeKey("[cd]-LegendVPS-SG-EVO"), node_name: "[cd]-LegendVPS-SG-EVO", lines: [] }].map((group) => ({
+  const collectors = [...groups, { node_id: nodeKey("[team-a]-OriginVPS-SG-EVO"), node_name: "[team-a]-OriginVPS-SG-EVO", lines: [] }].map((group) => ({
     node_id: group.node_id, node_name: group.node_name, source: "singbox_stats_api",
     status: silent[group.node_name]?.status ?? "ok", error: silent[group.node_name]?.error,
     checked_at: "2026-09-29T07:58:40Z",
@@ -939,33 +939,33 @@ type FixtureUser = Record<string, any> & { id: string; email: string; enabled: b
 
 /** The probe and the Sub-Store owner, with the usage the production usage read gives them. */
 function productionBase(groups: FleetGroup[]): FixtureUser[] {
-  const probeGroup = groups.find((group) => group.node_name === "[cd]-qqpw-VDS-cd1");
+  const probeGroup = groups.find((group) => group.node_name === "[team-a]-queue-VDS-vm1");
   const probeLine = probeGroup?.lines[0];
-  const malibu = groups.find((group) => group.node_name === "[cd]-DMIT-pro-malibu");
+  const harbor = groups.find((group) => group.node_name === "[team-a]-DOOR-pro-harbor");
   // The probe line moves 0.3 GiB a week in the usage fixture; 30 days is 4.05 weeks of it.
   const probeBytes = Math.round(0.3 * 4.05 * GiB);
   const probeUp = Math.round(probeBytes * 0.18);
   return [
     {
-      id: "u_cdcd", email: "cdcd@roobli.invalid", name: "cdcd", enabled: true,
+      id: "u_cdcd", email: "cdcd@example.invalid", name: "cdcd", enabled: true,
       credentials: [{ protocol: "vless", flow: "xtls-rprx-vision", has_secret: true }],
       bindings: [], quota_bytes: 0, group: "owner", migrated: true, expires_at: ZERO_TIME,
       created_at: "2026-05-02T09:12:00Z", updated_at: "2026-09-20T11:00:00Z",
       ...noUsage,
-      // Sub-Store selects the malibu lines for this identity: allocated, inferred, never counted.
-      allocated_nodes: malibu ? [{
-        node_id: malibu.node_id, node_name: malibu.node_name, collector_state: "ok",
-        lines: malibu.lines.map((line) => ({
+      // Sub-Store selects the harbor lines for this identity: allocated, inferred, never counted.
+      allocated_nodes: harbor ? [{
+        node_id: harbor.node_id, node_name: harbor.node_name, collector_state: "ok",
+        lines: harbor.lines.map((line) => ({
           line_hash_id: line.line_hash_id, tag: line.name.replace(/\.json$/, ""), role: "direct", allocation: "substore",
           period_uplink: 0, period_downlink: 0, counted: false,
         })),
       }] : [],
     },
     {
-      id: "u_openjobs", email: "shenzhen-office@openjobs.invalid", name: "OpenJobs Shenzhen", enabled: true,
+      id: "u_workshop", email: "shenzhen-office@workshop.invalid", name: "Workshop Shenzhen", enabled: true,
       credentials: [{ protocol: "vless", has_secret: true }],
       bindings: [], quota_bytes: 1024 * GiB, quota_period: "monthly", quota_reset_day: 1,
-      expires_at: inDays(90), group: "openjobs", migrated: true,
+      expires_at: inDays(90), group: "workshop", migrated: true,
       created_at: "2026-06-11T09:12:00Z", updated_at: "2026-09-01T11:00:00Z",
       ...noUsage, period_start: "2026-09-01T00:00:00Z", period_end: "2026-10-01T00:00:00Z",
     },
@@ -998,7 +998,7 @@ function migratedIdentities(): FixtureUser[] {
     return {
       id: `u_migrated_${n}`, email: `user-${n}@migrated.invalid`, name: `proxy user ${n}`, enabled: !disabled.has(n),
       credentials: [{ protocol: n % 5 === 0 ? "trojan" : "vless", has_secret: true }],
-      bindings: [], quota_bytes: 0, group: n <= 58 ? "metix" : n <= 79 ? "openjobs" : "",
+      bindings: [], quota_bytes: 0, group: n <= 58 ? "team-b" : n <= 79 ? "workshop" : "",
       migrated: true, expires_at: expiry[n] ?? ZERO_TIME,
       created_at: "2026-05-02T09:12:00Z", updated_at: "2026-05-02T09:12:00Z",
       ...noUsage,
@@ -1053,13 +1053,13 @@ function denseIdentities(groups: FleetGroup[]): FixtureUser[] {
       ...(seat.quota_period === "monthly" ? { period_start: "2026-09-01T00:00:00Z", period_end: "2026-10-01T00:00:00Z" } : {}),
     };
     // The office identity's counters fold to it, but nothing binds it: counted and unbound.
-    if (seat.id === "u_openjobs") value.bindings = [];
+    if (seat.id === "u_workshop") value.bindings = [];
     if (seat.id === "u_team_3") value.expires_at = inDays(-3);
     if (seat.id === "u_team_8") value.used_period_bytes = Math.max(used, 23 * GiB);
     if (seat.id === "u_team_2") {
       // One allocated node whose collector is silent, so the figure is a floor.
       value.allocated_nodes = [...value.allocated_nodes, {
-        node_id: nodeKey("[Lab]-exit-jnb-teraco"), node_name: "[Lab]-exit-jnb-teraco", collector_state: "error",
+        node_id: nodeKey("[Lab]-exit-jnb-dc02"), node_name: "[Lab]-exit-jnb-dc02", collector_state: "error",
         lines: [{ line_hash_id: "lh_silent", tag: "VLESS-REALITY-40001", role: "exit", allocation: "binding", period_uplink: 0, period_downlink: 0, counted: false }],
       }];
     }
@@ -1192,7 +1192,7 @@ function userAdmin(store: FixtureUser[], lineExists: (hash: string) => boolean) 
  */
 function productionProfiles(groups: FleetGroup[], scenario: Scenario) {
   const silent = scenario === "dense" ? DENSE_SILENT : {};
-  return [...groups, { node_id: nodeKey("[cd]-LegendVPS-SG-EVO"), node_name: "[cd]-LegendVPS-SG-EVO", lines: [] }].map((group) => {
+  return [...groups, { node_id: nodeKey("[team-a]-OriginVPS-SG-EVO"), node_name: "[team-a]-OriginVPS-SG-EVO", lines: [] }].map((group) => {
     const profile: Record<string, any> = {
       node_id: group.node_id, node_name: group.node_name, managed: group.lines.some((line) => line.managed),
       core: "sing-box", core_version: "1.12.4", config_path: "/etc/sing-box/config.json", stats_api: "127.0.0.1:9090",
@@ -1201,10 +1201,10 @@ function productionProfiles(groups: FleetGroup[], scenario: Scenario) {
       collector: { source: "singbox_stats_api", status: "ok" }, capabilities: ["discover", "apply"],
     };
     if (silent[group.node_name]) profile.collector = { source: "singbox_stats_api", status: silent[group.node_name].status === "error" ? "error" : "not configured", last_error: silent[group.node_name].error };
-    if (scenario === "dense" && group.node_name === "[Metix]-DMIT-3") {
+    if (scenario === "dense" && group.node_name === "[Team-B]-DOOR-3") {
       Object.assign(profile, { discovery_status: "error", discovery_error: "sb: exit status 1: open /etc/sing-box/conf/VLESS-REALITY-52714.json: permission denied", discovered_count: group.lines.length - 1 });
     }
-    if (scenario === "dense" && group.node_name === "[cd]-DMIT-eb-wee") {
+    if (scenario === "dense" && group.node_name === "[team-a]-DOOR-lb-two") {
       Object.assign(profile, { managed: true, applied: false, core_version: "1.12.9" });
     }
     return profile;
@@ -1405,7 +1405,7 @@ const HOSTILE = {
    * or the sweep seeing it. The flag is written as its two regional
    * indicators. */
   name: (i: number) =>
-    `${["frankfurt-equinix-fr5", "amsterdam-equinix-am7", "\u{1F1EF}\u{1F1F5} 东京-软银-IPLC-tyo2"][i % 3]}` +
+    `${["frankfurt-dc03-fr5", "amsterdam-dc03-am7", "\u{1F1EF}\u{1F1F5} 东京-软银-IPLC-tyo2"][i % 3]}` +
     `-transit-egress-cluster-node-${String(i + 1).padStart(3, "0")}-` +
     (i % 2 ? "secondary" : "primary"),
   /* ULIDs are lexicographically time-ordered, so ids minted seconds apart

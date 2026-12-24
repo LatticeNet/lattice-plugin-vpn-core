@@ -24,17 +24,17 @@ const GiB = 1024 ** 3;
 
 function row(node: string, role: string, gib: number, extra: Partial<UsageLineRow> = {}): UsageLineRow {
   return {
-    node_id: node, node_name: `[Metix]-${node}`, line_hash_id: `lh_${node}_${role}_${gib}`, tag: "in", role,
+    node_id: node, node_name: `[Team-B]-${node}`, line_hash_id: `lh_${node}_${role}_${gib}`, tag: "in", role,
     uplink: 0, downlink: gib * GiB, used_bytes: gib * GiB, attribution: "none", counted: false, ...extra,
   };
 }
 
 const week: UsageLineRow[] = [
-  row("vircs", "exit", 97.6),
-  row("frontier", "exit", 55),
-  row("dmit-1", "entry", 60),
-  row("dmit-1", "direct", 6),
-  row("eb-wee", "relay", 0.2),
+  row("store", "exit", 97.6),
+  row("fiber", "exit", 55),
+  row("door-1", "entry", 60),
+  row("door-1", "direct", 6),
+  row("lb-two", "relay", 0.2),
 ];
 
 describe("egress is exit plus direct, and entry is the same traffic counted again", () => {
@@ -60,8 +60,8 @@ describe("egress is exit plus direct, and entry is the same traffic counted agai
 
   it("totals nodes from the line rows, egress and relayed apart", () => {
     const nodes = trafficByNode(week);
-    expect(nodes.get("dmit-1")).toMatchObject({ egress: 6 * GiB, repeated: 60 * GiB, total: 66 * GiB });
-    expect(nodes.get("vircs")?.egress).toBe(97.6 * GiB);
+    expect(nodes.get("door-1")).toMatchObject({ egress: 6 * GiB, repeated: 60 * GiB, total: 66 * GiB });
+    expect(nodes.get("store")?.egress).toBe(97.6 * GiB);
   });
 
   it("sums every row that names a line, so a split line reads as one figure", () => {
@@ -71,7 +71,7 @@ describe("egress is exit plus direct, and entry is the same traffic counted agai
 
   it("ranks exits by egress with their share, and leaves the trend out without a series", () => {
     const ranked = rankExits(week);
-    expect(ranked.map((exit) => exit.nodeID)).toEqual(["vircs", "frontier", "dmit-1"]);
+    expect(ranked.map((exit) => exit.nodeID)).toEqual(["store", "fiber", "door-1"]);
     expect(ranked[0].share).toBeCloseTo(97.6 / 158.6, 5);
     expect(ranked[0].trend).toBeUndefined();
   });
